@@ -629,12 +629,13 @@ function locate(x,y){
  place={x:x/r,y:y/r};$('spot').selectedIndex=5
 }
 function dropHeight(){return 26+11*$('lift').selectedIndex}
-// Both picking and drawing use the same local coordinate system.
+// Picking and drawing share the arena's own coordinates, so the launcher and
+// Blades keep the same proportions as the bowl at any window width.
 function rigPose(){
  let [x,y]=launcherXY(),z=dropHeight(),a=+$('yaw').value*tau/360
- let u=cos(a)*arenaWidth(),v=sin(a)*.425,r=hypot(u,v)
+ let u=cos(a),v=sin(a)*.425,r=hypot(u,v)
  u/=r;v/=r
- let box=canvas.getBoundingClientRect(),margin=Math.max(0,-box.left*640/box.width)+26
+ let box=canvas.getBoundingClientRect(),margin=320-(320-Math.max(0,-box.left*640/box.width))/arenaWidth()+26
  let cy=y-z
  function room(dx,dy){
  return Math.min((dx>0?640-margin-x:x-margin)/Math.max(.001,Math.abs(dx)),(dy>0?293-cy:cy-64)/Math.max(.001,Math.abs(dy)))
@@ -644,11 +645,11 @@ function rigPose(){
  return {x,y:cy,u,v,dist,hx:x+68*u,hy:cy+68*v}
 }
 function launcherXY(){
- return [320+place.x*releaseX()*viewR/R*arenaWidth(),184+place.y*releaseY()*viewR/R*.425]
+ return [320+place.x*releaseX()*viewR/R,184+place.y*releaseY()*viewR/R*.425]
 }
 function screenPoint(e){
  let r=canvas.getBoundingClientRect()
- return [(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*320/r.height]
+ return [320+((e.clientX-r.left)*640/r.width-320)/arenaWidth(),(e.clientY-r.top)*320/r.height]
 }
 function resetPull(){charge=false;pull=0;drag=moving=null}
 
@@ -754,13 +755,13 @@ main.onpointerdown=e=>{
   let [u,v]=screenPoint(e),pose=rigPose(),[x,y]=launcherXY()
   instability=deviation=0
   // Finger-sized grab area even when the arena is drawn small.
-  let sx=canvas.clientWidth/640,sy=canvas.clientHeight/320
+  let sx=canvas.clientWidth/640*arenaWidth(),sy=canvas.clientHeight/320
   if(hypot((u-pose.hx)*sx,(v-pose.hy)*sy)<Math.max(34,28*sx)){
    drag={x:u,y:v,time:performance.now(),id:e.pointerId,last:0,back:0,pose}
   }else{
    let body=hypot(u-x,v-pose.y)<47
    moving={id:e.pointerId,dx:body?x-u:0,dy:body?y-v:0}
-   if(!body)locate((u-320)/(releaseX()*viewR/R*arenaWidth()),(v-184)/(releaseY()*viewR/R*.425))
+   if(!body)locate((u-320)/(releaseX()*viewR/R),(v-184)/(releaseY()*viewR/R*.425))
   }
  }else return
  main.setPointerCapture(e.pointerId)
@@ -768,7 +769,7 @@ main.onpointerdown=e=>{
 main.onpointermove=e=>{
  if(moving?.id===e.pointerId){
   let [x,y]=screenPoint(e)
-  locate((x+moving.dx-320)/(releaseX()*viewR/R*arenaWidth()),(y+moving.dy-184)/(releaseY()*viewR/R*.425))
+  locate((x+moving.dx-320)/(releaseX()*viewR/R),(y+moving.dy-184)/(releaseY()*viewR/R*.425))
  }else if(drag?.id===e.pointerId){
   let [x,y]=screenPoint(e)
   let {u,v,dist}=drag.pose,rx=x-drag.x,ry=y-drag.y
@@ -1145,14 +1146,14 @@ function drawRelease(){
 }
 function winder(){
  let [x,y]=launcherXY(),tilt=+$('pitch').value,heading=+$('yaw').value*tau/360
- let sx=arenaWidth(),a=players[1],cx=320+[147,54,54,91][a.t]*viewR/R*sx,cy=184-23*viewR/R*.425
+ let a=players[1],cx=320+[147,54,54,91][a.t]*viewR/R,cy=184-23*viewR/R*.425
  g.save()
  g.setLineDash([5,4]);g.strokeStyle='#4783b4';g.lineWidth=1.4
- g.beginPath();g.ellipse(320,184,releaseX()*.84*viewR/R*sx,releaseY()*.84*viewR/R*.425,0,tau/4,3*tau/4);g.closePath();g.stroke();g.restore()
+ g.beginPath();g.ellipse(320,184,releaseX()*.84*viewR/R,releaseY()*.84*viewR/R*.425,0,tau/4,3*tau/4);g.closePath();g.stroke();g.restore()
  let cr=a.radius*viewR/R,pr=players[0].radius*viewR/R;oval(cx,cy,cr,cr*.425,'#f2546877');g.drawImage(sprites[a.id][0],cx-cr,cy-cr*.46,2*cr,cr*.9)
  rect(cx-16,cy+12,32,11,'#a41e41');g.fillStyle='white';g.font='8px pix';g.textAlign='center';g.fillText('COM',cx,cy+21)
  oval(x,y,27,13,'#092b48');oval(x,y,24,11,'#23efff');oval(x,y,20,9,'#235db7')
- let pose=rigPose(),angle=atan2(.425*sin(heading),sx*cos(heading)),len=48+tilt*.8
+ let pose=rigPose(),angle=atan2(.425*sin(heading),cos(heading)),len=48+tilt*.8
  let axis=atan2(pose.v,pose.u),h=68+pose.dist*pull
  g.save();g.translate(x,pose.y)
  g.drawImage(sprites[sel][Math.floor(pull*(launcher?120:90))%30],-pr,1,2*pr,pr)
@@ -1242,7 +1243,10 @@ let rival=players[1-i]
 if(!ready&&Math.abs(b.x-rival.x)<54&&b.y>rival.y&&b.y-rival.y<120){x+=b.x>0?-36:36;ty=top-7}
 rect(x-15,ty-7,30,13,col);poly([[x-4,ty+5],[x+4,ty+5],[x,ty+10]],col);g.fillStyle='#080d29';g.textAlign='center';g.font='8px pix';g.fillText(i?'COM':'P1',Math.round(x),Math.round(ty)+4)
 })
-particles.forEach(s=>rect(320+s.x,184+s.y*.425,3,3,s.life>.17?'#fffcc1':'#ffac20'));g.restore();if(winding())winder();else drawRelease()
+particles.forEach(s=>rect(320+s.x,184+s.y*.425,3,3,s.life>.17?'#fffcc1':'#ffac20'));g.restore()
+g.save();g.translate(320,0);g.scale(arenaWidth(),1);g.translate(-320,0)
+if(winding())winder();else drawRelease()
+g.restore()
 }
 let last=0,remainder=0;
 function loop(ms){let dt=Math.min(.05,(ms-last)/1000);last=ms;if(!$('box').open){clock+=dt;if(state==='finish'){
