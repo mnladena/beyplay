@@ -61,7 +61,7 @@ footer{padding-top:13px}.label{margin-bottom:10px}#keys{margin-top:16px}.side sm
 #build button strong{display:block;overflow-wrap:anywhere}
 #build b{font-size:16px}#info .fields label{font-size:12px}
 #shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:54svh;overflow:auto;padding:4px;align-content:start}
-.tile{font-size:12px;overflow-wrap:anywhere}.tile img{width:min(92px,100%)}
+.tile{font-size:12px;overflow-wrap:anywhere}.tile img{width:min(92px,100%);aspect-ratio:1}
 #browse input{width:100%;background:#07102a;color:white;border:1px solid #426088;border-radius:5px;padding:12px;margin-bottom:10px;font-size:16px}
 #box:has(#browse:not([hidden])) #info>:not(#browse),#box:has(#browse:not([hidden])) #ok{display:none}
 #browse .back{background:#ffdb33;color:#141830;margin:12px 0 0}
@@ -1395,16 +1395,28 @@ $('mod').onclick=()=>{
  browse.hidden=false;$('title').textContent='Pilih '+['Blade','Ratchet','Bit'][j]
  browse.innerHTML='<input type=search aria-label="Cari komponen" placeholder="Cari nama, kode, atau tipe…"><div id=shelf></div><button class=back>Kembali</button>'
  let input=browse.firstChild
+ // Drawing every part at once froze slow phones for seconds. Draw only the tiles
+ // in or near view, a few milliseconds per frame.
+ const want=new Set(),paint=()=>{
+  let end=performance.now()+8
+  for(const img of want){want.delete(img);seen.unobserve(img);img.src=thumb(j,img.dataset.i);if(performance.now()>end)break}
+  if(want.size)requestAnimationFrame(paint)
+ }
+ const seen=new IntersectionObserver(list=>{
+  let idle=!want.size
+  for(const e of list)want[e.isIntersecting?'add':'delete'](e.target)
+  if(idle&&want.size)requestAnimationFrame(paint)
+ },{root:$('shelf'),rootMargin:'150px'})
  function back(){browse.hidden=true;$('title').textContent='Rakit Gasing';$('box').scrollTop=0}
  browse.lastChild.onclick=back
  function filter(){
- $('shelf').innerHTML=''
+ $('shelf').innerHTML='';seen.disconnect();want.clear()
  list.forEach((item,i)=>{
  if(!item.slice(0,3).join(' ').toLowerCase().includes(input.value.toLowerCase().trim()))return
  let tile=document.createElement('button');tile.className='tile'+(i===selected?' chosen':'')
- tile.innerHTML='<img src="'+thumb(j,i)+'">'+(j===2?item[0]+' · '+item[1]:item[0])
+ tile.innerHTML='<img alt="" data-i='+i+' src="'+(thumbs[j][i]||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=')+'">'+(j===2?item[0]+' · '+item[1]:item[0])
  tile.onclick=()=>{select.selectedIndex=i+(j===2?1:0);refresh();back()}
- $('shelf').append(tile)
+ $('shelf').append(tile);if(!thumbs[j][i])seen.observe(tile.firstChild)
  })
  if(!$('shelf').children.length)$('shelf').textContent='Tidak ditemukan.'
  }
