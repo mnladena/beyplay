@@ -57,7 +57,7 @@ footer{padding-top:13px}.label{margin-bottom:10px}#keys{margin-top:16px}.side sm
 #build button,.tile{margin:0;min-width:0;background:#141f3c;border:2px solid #2a3a66;border-radius:4px;padding:8px 3px;color:#eaf5ff;font-size:14px}
 #build button:hover,.tile:hover,.tile.chosen{border-color:#63ecff;background:#103053}
 #build img,.tile img{display:block;width:min(128px,100%);margin:auto;image-rendering:pixelated;filter:drop-shadow(0 4px #040b2388)}
-#build button span{display:block;color:#75e5ff;font:bold 12px Arial;letter-spacing:2px}#build .fused{opacity:.5;cursor:default}#build .fused i{display:grid;place-items:center;height:min(128px,26vw);font:28px pix;color:#5d78b0;font-style:normal}#build .fused:hover{border-color:#2a3a66;background:#141f3c}select:disabled{opacity:.55;cursor:not-allowed}.locked #rig,.locked .bank,.locked #drive{opacity:.4}
+#build button span{display:block;color:#75e5ff;font:bold 12px Arial;letter-spacing:2px}#build .fused{opacity:.5;cursor:default}#build .fused i{display:grid;place-items:center;height:min(128px,26vw);font:28px pix;color:#5d78b0;font-style:normal}#build .fused:hover{border-color:#2a3a66;background:#141f3c}select:disabled{opacity:.55;cursor:not-allowed}.locked #rig,.locked .bank,.locked #drive{opacity:.4}body.aiming #status{top:min(var(--y) + var(--h) - 8px,100cqh - 13px)}
 @media(orientation:landscape) and (max-height:500px){.aiming #hint{display:none}#go{position:sticky;bottom:4px;z-index:3}}#info label[hidden]{display:none}
 #build button strong{display:block;overflow-wrap:anywhere}
 #build b{font-size:16px}#info .fields label{font-size:12px}
@@ -1046,7 +1046,7 @@ const music=(()=>{
 function setMusic(v){musicOn=v;try{localStorage.setItem('beyplay-music',v?'1':'0')}catch{};if(musicBus)musicBus.gain.setTargetAtTime(v?.32*cfg.music:0,audio.currentTime,.1)}
 $('sound').onclick=()=>{on=!on;try{localStorage.setItem('beyplay-sound',on?'1':'0')}catch{};$('wave').style.opacity=on?1:0;$('sound').setAttribute('aria-pressed',on);ac();master.gain.setTargetAtTime(on?1:0,audio.currentTime,.05);sfx.ui()}
 $('wave').style.opacity=on?1:0;$('sound').setAttribute('aria-pressed',on)
-types.slice(0,4).forEach(([name,type,col],i)=>{let b=document.createElement('button');b.className='pick';b.style.setProperty('--t',col);b.innerHTML='<img alt="" src="'+sprites[i][0].toDataURL()+'"><div><b>'+name+'</b>'+type+'</div>';b.onclick=()=>{if(state!='ready')return;sel=slots[i];prepare();beep(420+100*i)};$('choices').append(b)})
+types.slice(0,4).forEach(([name,type,col],i)=>{let b=document.createElement('button');b.className='pick';b.style.setProperty('--t',col);b.innerHTML='<img alt="" src="'+sprites[i][0].toDataURL()+'"><div><b>'+name+'</b>'+type+'</div>';b.onclick=()=>{if(state!='ready')return;if(sel!==slots[i])cxSel=null;sel=slots[i];prepare();beep(420+100*i)};$('choices').append(b)})
 let go=document.createElement('button');go.id='go';$('choices').append(go);
 
 let rat=10,bit=-1,launcher=0,quality=0
@@ -1371,7 +1371,7 @@ $('mod').onclick=()=>{
  '<label class=cxf id=cxoverf>Over Blade<select id=cxover>'+cxOvers.map(x=>'<option>'+x[1]+' · '+x[0]+' · '+x[2]+' g</option>').join('')+'</select></label>'+
  '<label class=cxf>Assist Blade<select id=cxassist>'+cxAssists.map(x=>'<option>'+x[1]+' · '+x[0]+' · '+x[2]+' g</option>').join('')+'</select></label>'+
  field('Peluncur','launcher',launchers,launcher)+field('Blade COM','rival',['Otomatis tiap ronde',...blades.map(a=>a[0]+(a[3]?' · Kiri':' · Kanan'))],rivalChoice+1)+'<div id="lab"></div>'+'</div><div id=meters></div><small>Solo adalah median 10 simulasi datar tanpa benturan atau Dash. Inersia relatif dan waktu adalah estimasi game. COM pilihan memakai 3-60 dan Bit bawaan.</small>','Pasang',()=>{
- rivalChoice=$('rival').selectedIndex-1;sel=$('blade').selectedIndex;slots[role(sel)]=sel;let c=fixCombo(sel,$('rat').selectedIndex,$('bit').selectedIndex-1,readCX());rat=c[1];bit=$('bit').selectedIndex-1;cxSel=c[3];launcher=$('launcher').selectedIndex;prepare()})
+ rivalChoice=$('rival').selectedIndex-1;sel=$('blade').selectedIndex;slots[role(sel)]=sel;let c=fixCombo(sel,$('rat').selectedIndex,$('bit').selectedIndex-1,readCX());rat=rats[c[1]][0]==='I-60'?keepRat:c[1];bit=$('bit').selectedIndex-1;cxSel=c[3];launcher=$('launcher').selectedIndex;prepare()})
  let lastBlade=-1,keepRat=rat
  const readCX=()=>isCX($('blade').selectedIndex)?{lock:$('cxlock').selectedIndex,over:$('cxover').selectedIndex,assist:$('cxassist').selectedIndex}:null
  function refresh(){
@@ -1409,7 +1409,7 @@ $('mod').onclick=()=>{
   for(const e of list)want[e.isIntersecting?'add':'delete'](e.target)
   if(idle&&want.size)requestAnimationFrame(paint)
  },{root:$('shelf'),rootMargin:'150px'})
- function back(){browse.hidden=true;$('title').textContent='Rakit Gasing';$('box').scrollTop=0}
+ function back(){seen.disconnect();want.clear();browse.hidden=true;$('title').textContent='Rakit Gasing';$('box').scrollTop=0}
  browse.lastChild.onclick=back
  function filter(){
  $('shelf').innerHTML='';seen.disconnect();want.clear()
@@ -1460,13 +1460,14 @@ const banks=modes.map((name,i)=>{
  let b=document.createElement('button');b.className='bank'
  b.innerHTML='<b>'+name+' '+angles[i]+'°</b>'+['Jaga tengah','Lembut, tunda kontak','Miring, serang','Langsung ke rel'][i]
  b.onclick=()=>{if(drag||charge)return;bank=i;$('pitch').value=angles[i]
- $('yaw').value=[0,90,-29,me?-80:80][i]*players[me].dir
+ yawSet=[i,presetYaw(i)];$('yaw').value=yawSet[1]
  if(winding()){$('spot').selectedIndex=[4,3,0,3][i];$('spot').onchange();$('lift').selectedIndex=0}
  highlight();beep(490)}
  $('choices').insertBefore(b,go);return b
 })
 
-let recoilAnim=null,skipped=false
+let recoilAnim=null,skipped=false,yawSet=null
+const presetYaw=i=>[0,90,-29,me?-80:80][i]*players[me].dir
 let instability=0,moving=null,place={x:-.47,y:.12},deviation=0
 const positions=[[-.47,.12],[-.37,-.58],[-.37,.58],[-.82,0],[-.09,0]]
 function panel(show){
@@ -1543,6 +1544,7 @@ function lockIn(){
  if(pvp)pvpReady();else cue={t:0,shown:''}
 }
 function armRig(){
+ if(yawSet&&+$('yaw').value===yawSet[1])$('yaw').value=yawSet[1]=presetYaw(yawSet[0])
  panel(true);state='aim';cue=null;setLock(false);$('cue').className='';quality=0;skipped=false;recoilAnim=null;resetPull();chooseDrive(launcher)
  $('choices').classList.add('aim');go.textContent=goText();$('venue').disabled=true;$('mod').disabled=true;$('status').textContent=''
  beep(420)
@@ -1569,9 +1571,9 @@ function release(){
  if(!winding()||busy()||firing)return
  quality=pullScore()
  if(!drag)instability=deviation=0
- if(pvp&&!cue){resetPull();return}
+ if(pvp&&!cue){resetPull();go.textContent=goText();return}
  if(cue){
-  if(cue.t<cueOpen){if(cue.t>=0&&pull>.02)launchMiss('TERLALU CEPAT!','Flying! Tunggu SHOOOT! baru lepas tarikan.');else resetPull();return}
+  if(cue.t<cueOpen){if(cue.t>=0&&pull>.02)launchMiss('TERLALU CEPAT!','Flying! Tunggu SHOOOT! baru lepas tarikan.');else{resetPull();go.textContent=goText()}return}
   if(pull<.12)return launchMiss('TARIKAN LEMAH','Tarikan terlalu lemah. Tarik lebih jauh saat SHOOOT!')
  }
  if(pull<.12){resetPull();go.textContent=goText();return}
@@ -1649,9 +1651,9 @@ function say(s){if(testing)return;notice=s;until=elapsed+.85*motion.time}
 go.onclick=()=>{if(go.onclickBlocked){go.onclickBlocked=false;return}if(state=='ready')arm();else if(winding()){if(performance.now()-armedAt>350)lockIn()}else if(state=='play'&&!pvp)pause(false);go.blur()}
 
 function winding(){return state==='aim'}
-go.onpointerdown=e=>{if(winding()&&!drag&&!moving&&!firing){go.setPointerCapture(e.pointerId);startCharge()}}
+go.onpointerdown=e=>{go.onclickBlocked=winding()&&locked;if(winding()&&!drag&&!moving&&!firing){go.setPointerCapture(e.pointerId);startCharge()}}
 go.onpointerup=()=>{if(charge){release();go.onclickBlocked=true;setTimeout(()=>go.onclickBlocked=false,250)}}
-go.onpointercancel=()=>{if(charge){resetPull();go.textContent=goText()}}
+go.onpointercancel=()=>{go.onclickBlocked=false;if(charge){resetPull();go.textContent=goText()}}
 let callback;
 function popup(title,info,ok,cb){$('title').textContent=title;$('info').innerHTML=info;$('ok').textContent=ok;callback=cb;keys={};touch=null;if(winding()){resetPull();go.textContent=goText()}$('box').showModal()}
 $('ok').onclick=()=>{$('box').close();callback?.()}
@@ -1665,7 +1667,7 @@ const guide=`<p><b>Inersia dan massa.</b> Logam tepi menambah I sebanding dengan
 <p><b>Winder.</b> Coba Soft untuk menunda kontak, Drop untuk mengubah tinggi sisi yang menghantam, atau X-Dash untuk meluncur sejajar rel dan langsung Xtreme Dash. X-Dash paling banyak menghasilkan poin, tetapi tarikan mentok bisa membuat gasing Attack keluar sendiri. Hasil bergantung pada Bit, posisi dan tarikan. Semua profil dan koefisien adalah pendekatan game.</p>`
 function pause(help){popup(help?'Cara Main':'Jeda',help?'<details class="physics"><summary>Panduan fisika dan teknik</summary>'+guide+'</details>Putaran berlawanan dapat memindahkan spin ke gasing yang lebih lambat. Benturan keras membuat gasing oleng. Bit Elevate membantu saat putaran hampir habis.<p>Pilih Blade, Ratchet, Bit dan peluncur lewat <b>Rakit</b>. Pilih lawan putar kiri atau kanan di menu yang sama.</p>Pilih arena lewat <b>Stadion</b>. Di Bucket hanya Spin dan Burst yang berlaku. Pilih gasing, lalu tekan <b>Mulai</b>. Datar memulai di pusat. Soft bergerak menyusuri tepi agar kontak tertunda. Drop memiringkan Blade. X-Dash mendekatkan Bit ke rel. Preset peluncur dapat disetel lagi.<p>Untuk <b>Winder</b>, geser badan biru di sisi kiri arena atau pilih posisi. Atur tinggi, kemiringan dan arah panah. Peluncuran tinggi meningkatkan pantulan. Rel mengubah putaran menjadi laju. Benturan serong menambah risiko Burst. Arah 0° menuju kanan, sudut negatif menuju atas. Tidak ada batas waktu untuk mengatur; tekan <b>SIAP</b> untuk mengunci posisi dan memulai aba-aba. Tahan arena, tombol Tahan, atau Spasi untuk mengisi bar tenaga yang naik turun. Lepas tepat saat SHOOOT! ketika bar di puncak; tangan lalu menarik peluncur dan gasing meluncur. Untuk <b>String</b>, geser rumah gulungan merah. Bar String bergerak lebih tenang. Melepas tepat di puncak bar dengan Blade ≥37 g dapat membuat gigi melompat. Kemiringan maksimum String 55°, Winder 40°. Angka merupakan setelan game.</p><p> Setelah dilepas, kedua gasing bergerak otomatis. Bar V menunjukkan laju relatif. Xtreme Dash terjadi saat Bit mengait rel. Gigi lebih banyak bisa menghasilkan laju lebih tinggi, tetapi menguras putaran. Jumlah yang tidak tercatat diasumsikan 12 gigi.</p>Putaran lawan habis +1<br>Pengunci 🔒 lawan habis (Burst) +2<br>Keluar lewat merah +2<br>Keluar lewat emas +3<p>Raih 4 poin untuk menang.</p>':'Pertandingan dihentikan sementara.','Kembali')}
 $('help').onclick=()=>pause(true)
-onkeydown=e=>{if(busy())return;let k=e.code;if(e.target.type==='range'&&k.startsWith('Arrow'))return;if((k=='KeyP'||k=='Escape')&&!pvp)pause(false);if(k=='Space'||k.startsWith('Arrow'))e.preventDefault();if(k=='Space'&&!e.repeat&&state!=='play'){if(winding()&&locked&&!drag&&!moving)startCharge();else go.click()};keys[k]=1}
+onkeydown=e=>{if(busy())return;let k=e.code;if(e.target.type==='range'&&k.startsWith('Arrow')||e.target.tagName==='SELECT'||k==='Space'&&e.target!==go&&e.target.matches?.('button:focus-visible'))return;if((k=='KeyP'||k=='Escape')&&!pvp){e.preventDefault();pause(false)};if(k=='Space'||k.startsWith('Arrow'))e.preventDefault();if(k=='Space'&&!e.repeat&&state!=='play'){if(winding()&&locked&&!drag&&!moving)startCharge();else go.click()};keys[k]=1}
 onkeyup=e=>{delete keys[e.code];if(e.code==='Space'&&charge)release()};onblur=()=>{keys={};touch=null;if((state=='play'||state=='aim')&&!busy()&&!pvp)pause(false)}
 let canvas=$('arena')
 function arenaWidth(){return Math.min(1,1.47*canvas.clientHeight/canvas.clientWidth)}
@@ -1718,8 +1720,11 @@ function finishLocal(i,n,burst){
 function showResult({i,n,burst}){
  state='end';let tie=i<0;if(!tie)points[i]+=n
  $('score').textContent=points.join(' - ');let won=!tie&&points[i]>=goal(),rival=pvp?'Lawan':cup.on?who(rivalId()):'COM';tie?sfx.ui():i===me?sfx.win():sfx.lose();hud()
+ // Book the result now, so closing the app on the popup cannot undo it.
+ if(cup.on)cup.due={i,won};else if(won&&!pvp){streak=i===0?streak+1:0;if(streak>best){best=streak;store('beyplay-best',best)}}
+ save()
  popup(tie?'Seri!':(i===me?'Kamu':rival)+' menang'+(won?'!':' ronde '+round),(tie?'Kedua gasing selesai bersamaan. Ronde ini diulang.':(burst?'Burst Finish':['','Spin Finish','Over Finish','Xtreme Finish'][n])+'  +'+n+' poin')+'<p>Skor '+tag(0)+' '+points[0]+' – '+points[1]+' '+(pvp?tag(1):rival)+'</p>'+summary(),
- won?(cup.on?boardName():'Main lagi'):tie?'Ulangi ronde':'Ronde berikut',()=>{if(cup.on)return nextBattle(i,won);if(won&&pvp)nextMatch();if(won&&!pvp){streak=i===0?streak+1:0;if(streak>best){best=streak;store('beyplay-best',best)}}if(won)restart();else{if(!tie)round++;prepare()}})
+ won?(cup.on?boardName():'Main lagi'):tie?'Ulangi ronde':'Ronde berikut',()=>{if(cup.on)return nextBattle(i,won);if(won&&pvp)nextMatch();if(won)restart();else{if(!tie)round++;prepare()}})
 }
 const speed=[190,132,140,165],force=[1.23,.92,.87,1.06],armor=[1.08,.64,1.04,.9],/* spin friction by type */drain=[3.5,3.8,3.6,3.3],/* knock-back dealt, and taken, by type */punch=[1.5,1,1,1],hold=[1,.7,1,1]
 let quake=0
@@ -2294,7 +2299,7 @@ let fighting=['aim','count','play','finish','wait'].includes(state)&&!$('menu').
  if(delay>=.8){showResult(result);return}
 }if(state==='count'){countdown-=dt;let c=countdown>.45?String(Math.ceil((countdown-.45)/.4)):'GO SHOOT!';if(c!==called){called=c;$('status').textContent=c;sfx.count(c)}if(countdown<=0)start(pending)}
 if(state==='play'||state==='finish'){players.forEach(b=>turn(b,dt));clones.forEach(b=>turn(b,dt))}if(state=='aim'){meter(dt);if(cue)cueTick(dt)}if(state=='play'){remainder+=dt*motion.time;while(remainder>=1/120&&state==='play'){tick(1/120);remainder-=1/120}hud()
- if(pvp?.host&&(pvp.acc+=dt)>=.5){pvp.acc=0;pvp.net.send('snap',snap())}}draw(clock)}}
+ if(pvp?.host&&(pvp.acc+=dt)>=.5){pvp.acc=0;pvp.net.send('snap',snap())}}draw(clock)}else if(cue){resetPull();go.textContent=goText();cue={t:0,shown:''}}}
 // Run the same collision solver and arena integration in an isolated round.
 const tabNames=['Blade','Bit & Dash','Ratchet','Stadion','Peluncuran','Kiri vs kanan','Skala']
 function findId(list,key){return list.findIndex(a=>a[0]===key)}
@@ -2637,23 +2642,24 @@ function bracket(){
  {menu:home,format:()=>formatScreen(),deck:()=>{format=cup.fmt;deckScreen()},go:()=>{if(cup.over){format=cup.fmt;newCup();bracket()}else startMatch()}})
 }
 function enterCup(){
- if(!cup.on){arcadeSave={sel,rat,bit,cxSel,stadium,points,round};cup.on=true;document.body.classList.add('cup')}
+ if(!cup.on){arcadeSave={sel,rat,bit,cxSel,stadium,points,round};cup.on=true;state='end';document.body.classList.add('cup')}
  stadium=cupVenue();paint()
 }
 function leaveCup(){
  if(!cup.on)return
- Object.assign(cup,{on:false,points,round});document.body.classList.remove('cup');({sel,rat,bit,cxSel,stadium,points,round}=arcadeSave);paint()
+ Object.assign(cup,{on:false,points,round});document.body.classList.remove('cup');({sel,rat,bit,cxSel,stadium,points,round}=arcadeSave);state='end';paint()
 }
 function startMatch(){
  Object.assign(cup,{slot:0,faults:0,foe:foeDeck()});enterCup();points=[0,0];round=1
  cup.go=resumeCup;leaveMenu();prepare()
 }
 function resumeCup(){
- let away=!cup.on;if(!away&&['play','finish'].includes(state))return leaveMenu()
+ let away=!cup.on;if(!away&&['aim','play','finish'].includes(state))return leaveMenu()
  enterCup();if(away)({points,round}=cup)
- cup.go=resumeCup;leaveMenu();prepare()
+ cup.go=resumeCup;leaveMenu();if(cup.due)return nextBattle(cup.due.i,cup.due.won);prepare()
 }
 function nextBattle(i,won){
+ cup.due=null
  if(won)return endMatch(i===0)
  cup.faults=0
  if(i>=0){round++;cup.slot++}
@@ -2661,6 +2667,7 @@ function nextBattle(i,won){
  cup.slot=0;shuffle(cup.foe);reorder()
 }
 function endMatch(win){
+ cup.due=null
  if(cup.fmt!=='quick')return advance(win)
  let play=cur=>cur.filter((_,j)=>j%2===0).map((a,j)=>{let b=cur[2*j+1];return a&&b?(random()<.5?a:b):win?0:a||b})
  cup.rounds.push(play(cup.rounds[cup.stage++]));cup.over=!win||cup.stage===3
@@ -2670,8 +2677,8 @@ function endMatch(win){
 }
 // Returns after counting a failed launch. The second one in a battle costs a point.
 function launchFault(why='Tarikan terlalu lemah.'){
- if(++cup.faults<2){$('hint').textContent=why+' Pelanggaran 1 dari 2. Sekali lagi, lawan dapat 1 poin.';return}
- cup.faults=0;cue=null;points[1]++;state='end';$('score').textContent=points.join(' - ');sfx.fault();let lost=points[1]>=goal()
+ if(++cup.faults<2){$('hint').textContent=why+' Pelanggaran 1 dari 2. Sekali lagi, lawan dapat 1 poin.';save();return}
+ cup.faults=0;cue=null;points[1]++;state='end';$('score').textContent=points.join(' - ');sfx.fault();let lost=points[1]>=goal();cup.due=lost?{i:1,won:true}:null;save()
  popup('Pelanggaran launch',why+' Dua kali pelanggaran launch dalam satu battle. '+who(rivalId())+' mendapat +1 poin.<p>Skor '+points.join(' - ')+'</p>',lost?boardName():'Ulangi battle',()=>lost?endMatch(false):prepare())
 }
 $('home').onclick=home
@@ -2697,14 +2704,15 @@ function save(){
 function load(){
  let d;try{d=JSON.parse(localStorage.getItem('beyplay-save'))}catch{}
  if(d?.v!==1)return
- const part=fn=>{try{fn()}catch(e){console.warn('BeyPlay save skipped:',e.message)}},score=p=>Array.isArray(p)&&p.length===2&&p.every(x=>x>=0&&x<7)
+ const part=fn=>{try{fn()}catch(e){console.warn('BeyPlay save skipped:',e.message)}},score=p=>Array.isArray(p)&&p.length===2&&p.every(x=>x>=0&&x<10)
  part(()=>{let b=unpack(d.build);[sel,rat,bit,cxSel]=[b.id,b.rat,b.bit,b.cx];d.slots.forEach((n,i)=>{let k=blades.findIndex(x=>x[0]===n);if(k>=0&&role(k)===i)slots[i]=k});slots[role(sel)]=sel})
- part(()=>{if(arenas[d.stadium]){stadium=d.stadium;paint()}rivalChoice=blades.findIndex(x=>x[0]===d.rival);if(score(d.points)&&d.points.every(x=>x<4)){points=d.points;round=d.round||1}streak=d.streak||0})
+ part(()=>{if(arenas[d.stadium]){stadium=d.stadium;paint()}rivalChoice=blades.findIndex(x=>x[0]===d.rival);if(score(d.points)&&d.points.every(x=>x<4)){points=d.points;round=d.round>0?d.round|0:1}streak=d.streak||0})
  part(()=>{let k=d.deck.map(unpack);if(k.length===3)myDeck=k})
  part(()=>{let c=d.cup;if(!c||!formats.some(x=>x[0]===c.fmt)||!(c.rounds||c.pairs))return
   c.foe=c.foe?.map(unpack);if(c.go!=='board'&&(c.foe?.length!==3||!score(c.points)))c.go='board'
   cup={...c,on:false,go:{match:resumeCup,order:reorder,board:bracket}[c.go]}
-  try{cupLabel();rivalId();if(c.fmt!=='quick')ranked()[0].id;format=c.fmt}catch(e){cup={on:false};throw e}})
+  try{if(c.fmt!=='quick'&&!c.table.every(x=>Array.isArray(x.opp)&&Array.isArray(x.beat)&&[x.id,x.w,x.l,x.d,x.drop].every(Number.isFinite))||!(c.stage>=0))throw Error('standings')
+   cupLabel();rivalId();if(c.fmt!=='quick')ranked()[0].id;format=c.fmt}catch(e){cup={on:false};throw e}})
 }
 // Reordering the deck after three battles, also when coming back to it later.
 function reorder(){if(!cup.on){enterCup();({points,round}=cup)}cup.go=reorder;deckScreen(true)}
@@ -2743,6 +2751,7 @@ function pvpScreen(note=''){
 }
 let connecting=0
 async function connect(code,host){
+ if($('box').open){$('box').close();if(state==='end')callback?.()}
  leaveCup();pvpLeave(true)
  let mine=++connecting,stale=()=>mine!==connecting
  screen('<h2>Menghubungkan</h2><p class=lead>Menghubungi server…</p><div class=acts><button data-do=cancel>Batal</button></div>',{cancel:()=>{connecting++;pvpScreen()}})
@@ -2768,6 +2777,9 @@ async function joinRoom(code){
 function heartbeat(){
  if(!pvp)return
  pvp.net.send('ping',{})
+ // Any one of these can get lost in a short drop, so the friend repeats it.
+ if(pvp.paired&&!pvp.host&&state==='aim'&&locked&&!cue)pvp.net.send('ready',{})
+ if(pvp.paired&&!pvp.host&&state==='wait'&&pvp.myShot)pvp.net.send('shot',pvp.myShot)
  if(pvp.paired&&!pvp.host&&state==='play'&&players.some(p=>p.spin<=0))pvp.net.send('need',{})
  if(pvp.paired&&Date.now()-pvp.seen>12000)pvpLost('Koneksi dengan lawan terputus.')
 }
@@ -2783,12 +2795,17 @@ function onNet(type,d){
  if(!pvp.paired)return
  pvp.seen=Date.now()
  if(type==='combo'){pvp.oppCombo=d.c;if(state==='ready')prepare()}
- if(type==='ready'&&pvp.host){pvp.ready[1]=true;tryCue()}
+ if(type==='ready'&&pvp.host){
+  // Still asking well into the call: the friend never got it, so call again for both.
+  if(cue?.t>1.5||state==='wait'&&!pvp.opShot){pvp.net.send('cue',{t:0});pvpCue(0)}
+  else if(!cue&&state!=='wait'){pvp.ready[1]=true;tryCue()}
+ }
  if(type==='cue'&&!pvp.host){pvpCue(d.t);if(d.why&&d.side!==me)$('hint').textContent='Lawan gagal launch: '+d.why}
  if(type==='miss'&&pvp.host)pvpFault(1-me,d.why)
  if(type==='penalty'&&!pvp.host)applyPenalty(d.side,d.why)
- if(type==='shot'){pvp.opShot=d;pvp.oppCombo=d.combo;if(pvp.host)tryGo()}
- if(type==='go'&&!pvp.host)beginBattle(d.shots)
+ if(type==='shot'&&pvp.host&&state==='play'){if(pvp.lastGo&&d.round===round)pvp.net.send('go',pvp.lastGo)}
+ else if(type==='shot'){pvp.opShot=d;pvp.oppCombo=d.combo;if(pvp.host)tryGo()}
+ if(type==='go'&&!pvp.host&&state==='wait')beginBattle(d.shots)
  if(type==='snap'&&!pvp.host)applySnap(d)
  if(type==='need'&&pvp.host&&pvp.lastEnd)pvp.net.send('end',pvp.lastEnd)
  if(type==='end'&&!pvp.host&&['play','count'].includes(state)){if(state==='count')start(pending);applySnap(d.s,true);report=d.rep;finishLocal(d.r.i,d.r.n,d.r.burst)}
@@ -2808,7 +2825,7 @@ function pvpLeave(quiet){
  if(!pvp)return
  try{pvp.net.send('bye',{})}catch{}
  clearInterval(pvp.beat);pvp.net.close();({points,round,stadium}=pvp.save);pvp=null;me=0
- document.body.classList.remove('pvp');paint();if(!quiet)prepare()
+ document.body.classList.remove('pvp');paint();if(quiet)state='end';else prepare()
 }
 function shotSpec(){return {q:quality,l:launcher,b:bank,ins:instability,dev:deviation,sk:skipped,px:place.x,py:place.y,pitch:+$('pitch').value,yaw:+$('yaw').value,lift:$('lift').selectedIndex}}
 function pvpShot(spec){
@@ -2819,7 +2836,7 @@ function pvpShot(spec){
 function tryGo(){
  let a=pvp.myShot,b=pvp.opShot
  if(!a||!b||a.round!==b.round||state!=='wait')return
- let shots=[];shots[me]=a;shots[1-me]=b;pvp.net.send('go',{shots});beginBattle(shots)
+ let shots=[];shots[me]=a;shots[1-me]=b;pvp.net.send('go',pvp.lastGo={shots});beginBattle(shots)
 }
 function beginBattle(shots){
  pvp.myShot=pvp.opShot=null;pvp.oppCombo=shots[1-me].combo;pvp.acc=0;pvp.lastEnd=null
