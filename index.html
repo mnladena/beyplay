@@ -182,6 +182,7 @@ header button,#label button{white-space:nowrap}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.slot{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start;padding:10px;border:2px solid #2a3a66;border-radius:4px;background:#0f1934}
 .slot .top{display:flex;align-items:center;gap:6px;font:bold 15px Arial}.slot .top span{flex:1;color:#ffd42f}
 .sheet .slot .top button{min-width:44px;min-height:44px;height:44px;padding:0}.slot img{width:84px;margin:auto;image-rendering:pixelated}.slot select{margin:0}.slot p{margin:0;text-align:center;font-weight:bold}
+.table{width:100%;border-collapse:collapse;background:#0f1934;border:2px solid #2a3a66;font-size:14px}.table th,.table td{padding:5px 10px;text-align:left}.table th{color:#8fb2e6;font:bold 11px Arial}.table td:first-child{width:2.2em;color:#8fb2e6}.table tbody tr+tr{border-top:1px solid #1d2b52}.table .me{color:#ffe681;font-weight:bold;background:#241f0c}.table .out{opacity:.5}.table .cutline{border-bottom:3px solid #ffd42f}
 .tree{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-height:250px}.tree>div{display:flex;flex-direction:column;gap:6px;min-width:0}.tree section{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px}
 .tree h3{margin:0;font:bold 11px Arial;color:#8fb2e6;text-align:center;flex:none}
 .tree p{margin:0;padding:6px 7px;border-left:3px solid #41649c;background:#0f1934;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1433,7 +1434,7 @@ let meta=!foe&&!pvp&&rivalChoice<0&&comCombo();if(meta)enemy=meta[0];if(rivalCho
 let cs=[[sel,rat,bit,cxSel],[enemy,foe?foe.rat:meta?meta[1]:rivalChoice>=0?10:(round*7)%rats.length,foe?foe.bit:meta?meta[2]:-1,foe?foe.cx:null]]
 if(pvp){cs[me]=[sel,rat,bit,cxSel];cs[1-me]=pvp.oppCombo;let c=JSON.stringify(cs[me]);if(pvp.sent!==c){pvp.sent=c;pvp.net.send('combo',{c:cs[me]})}}
 players=cs.map(([t,r,k,cx],i)=>({...build(t,r,k,cx),x:i?102:-102,y:0,vx:0,vy:0,wear:0,dashes:0,spin:0,rotation:0,sway:0,cd:0,hit:0,boost:0,rail:0,lock:0,trail:[],energy:0,xt:0}))
-setup();$('pname').textContent=players[0].cxName||types[players[0].id][0];$('cname').textContent=players[1].cxName||types[players[1].id][0];document.querySelector('.side:last-child span').textContent=tag(1);$('round').textContent=foe?stages[cup.stage]+' · '+round:'RONDE '+round;
+setup();$('pname').textContent=players[0].cxName||types[players[0].id][0];$('cname').textContent=players[1].cxName||types[players[1].id][0];document.querySelector('.side:last-child span').textContent=tag(1);$('round').textContent=foe?cupLabel()+' · '+round:'RONDE '+round;
 if(foe)$('deck').innerHTML=myDeck.map((d,j)=>'<div class="'+(j===cup.slot?'now':j<cup.slot?'used':'')+'"><img alt="" src="'+thumb(0,d.id,d.cx)+'"><span>'+(j+1)+'. '+combo(d)+'</span></div>').join('');
 $('score').textContent=points.join(' - ');go.textContent='MULAI';
 document.querySelectorAll('.pick').forEach((b,i)=>{b.classList.toggle('active',slots[i]===sel);b.disabled=false});hud()}
@@ -1443,7 +1444,7 @@ function hud(){
  $('xt').style.setProperty('--fill',p.energy+'%')
  $('xt').textContent=(p.rail>0?'X-LINE':p.xt?'XTREME':'AUTO')+' · '+Math.floor(elapsed)+'s'
 players.forEach((p,i)=>{$(i?'hc':'hp').style.width=clamp(p.spin,0,100)+'%';$(i?'cs':'ps').textContent=rpm(p.spin)+' '+(p.dir<0?'↺':'↻')+' '+Math.max(0,Math.ceil(100-p.wear))+'% 🔒'})
-$('status').textContent=state=='wait'?'MENUNGGU LAWAN LAUNCH…':state=='ready'?(pvp?'VS TEMAN  •  ROOM '+pvp.code+'  •  KAMU '+tag(me)+(me?' KANAN':' KIRI'):cup.on?'VS '+who(rivalId()).toUpperCase()+'  •  3ON3  •  TARGET 4 POIN':'VS COM '+levels[level][0].toUpperCase()+'  •  '+comboName(players[1].id,players[1].rat,players[1].bit).toUpperCase()):elapsed<until?notice:'';
+$('status').textContent=state=='wait'?'MENUNGGU LAWAN LAUNCH…':state=='ready'?(pvp?'VS TEMAN  •  ROOM '+pvp.code+'  •  KAMU '+tag(me)+(me?' KANAN':' KIRI'):cup.on?'VS '+who(rivalId()).toUpperCase()+'  •  3ON3  •  TARGET '+goal()+' POIN':'VS COM '+levels[level][0].toUpperCase()+'  •  '+comboName(players[1].id,players[1].rat,players[1].bit).toUpperCase()):elapsed<until?notice:'';
 if(state=='play'){
  go.textContent=pvp?'LIVE':'JEDA'
  $('hint').textContent=players.map((b,i)=>tag(i)+' '+tips[b.bit][0]+' / '+b.teeth+'T · '+b.dashes+' Dash'+(b.gimmick?' · ✦'+gimmickLabel(b):'')).join('　')
@@ -1458,7 +1459,7 @@ const banks=modes.map((name,i)=>{
  let b=document.createElement('button');b.className='bank'
  b.innerHTML='<b>'+name+' '+angles[i]+'°</b>'+['Jaga tengah','Lembut, tunda kontak','Miring, serang','Langsung ke rel'][i]
  b.onclick=()=>{if(drag||charge)return;bank=i;$('pitch').value=angles[i]
- $('yaw').value=[0,90,-29,140][i]*players[me].dir
+ $('yaw').value=[0,90,-29,me?-80:80][i]*players[me].dir
  if(winding()){$('spot').selectedIndex=[4,3,0,3][i];$('spot').onchange();$('lift').selectedIndex=0}
  highlight();beep(490)}
  $('choices').insertBefore(b,go);return b
@@ -1581,21 +1582,24 @@ function placeShot(p,pos,angle,heading,k,shake,lift){
 // round was lost. Presets: 0 Datar, 1 Soft, 2 Drop, 3 X-Dash. Types: 0 Attack,
 // 1 Defense, 2 Stamina, 3 Balance.
 let comMemo=null
-// Best launch per matchup, measured over about 24,000 simulated battles. An X-Dash
-// wins more points per KO but flies out by itself too often to be the first pick.
+// Best launch per matchup by points won minus lost, measured over about 36,000
+// simulated battles from the COM's side of the stadium. There the rail leads into the
+// back notch, a short dash that suits heavy, steady tops better than Attack.
 const counter=[
- [0,1,1,1],   // Attack: meet another Attack in the center, Soft against the rest
- [0,1,0,0],   // Defense: hold the center, Soft against another Defense
- [1,1,1,0],   // Stamina: Soft to dodge early hits, center against Balance
- [0,0,0,1]],  // Balance: center, Soft against another Balance
+ [0,1,0,1],   // Attack: center against Attack and Stamina, Soft against the rest
+ [3,2,2,3],   // Defense: X-Dash at Attack and Balance, Drop on the heavier types
+ [3,3,1,3],   // Stamina: X-Dash, Soft against another Stamina
+ [3,1,1,1]],  // Balance: X-Dash at Attack, Soft against the rest
  stringPick=['20','21','23','33']   // matchups where the String launcher's steadier spin wins more
 function comPlan(p,o){
- let smart=cup.on?cup.stage>0:level>=2,i=players.indexOf(p),mine=points[i],theirs=points[1-i]
+ let smart=cup.on?cupTier()>0:level>=2,i=players.indexOf(p),mine=points[i],theirs=points[1-i]
  let a=level===0&&!cup.on?Math.floor(random()*4):smart?counter[p.t][o.t]:[3,0,0,1][p.t],why=''
  if(smart){
+  // Half of the X-Dashes become the second-best launch, so the COM stays hard to read.
+  if(a===3&&random()<.5)a=[1,2,2,1][p.t]
   if(p.t===2&&p.dir!==o.dir&&o.t!==0){a=0;why='curi spin'}
   else if(mine-theirs>=2&&a===3){a=p.t?1:2;why='main aman'}
-  else if(theirs-mine>=2&&p.t!==1&&p.t!==2){a=3;why='kejar poin'}
+  else if(theirs-mine>=2){a=3;why='kejar poin'}
   // Lost the last round: out of the stadium after an X-Dash, so Drop in lower;
   // to a Burst, so delay the contact.
   if(comMemo?.lost&&!why){if(comMemo.n>1&&comMemo.a===3){a=2;why='hindari KO'}else if(comMemo.burst&&a!==0){a=1;why='hindari Burst'}}
@@ -1611,7 +1615,7 @@ function start(shots=[shotSpec(),null]){resetReport();remainder=0;panel(false);
  players.forEach((p,i)=>{
  let s=shots[i],plan=s?null:comPlan(p,players[1-i]),a=s?s.b:plan.a,pw=s?s.q:plan.pw,k=s?[1.19,1.04][s.l]*(.64+.45*s.q):.66+.5*pw,dir=i?-1:1
  p.bank=a;p.rotation=0;p.x=-dir*[54,91,120,147][a];p.y=dir*23
- p.vx=dir*[94,135,230,-110][a]*k;p.vy=-dir*[31,152,126,265][a]*k
+ p.vx=dir*[94,135,230,50][a]*k;p.vy=-dir*[31,152,126,-280][a]*k
  p.vy*=p.dir
  launchSpin(p,pw,s?s.l:plan.l,a,s?s.ins:random()*.08*(1.6-pw));p.plan=plan
  if(s){
@@ -1644,7 +1648,7 @@ const guide=`<p><b>Inersia dan massa.</b> Logam tepi menambah I sebanding dengan
 <p><b>Kontak.</b> SharkEdge dapat mengangkat lawan sehingga Bit kehilangan traksi. HellsHammer menekan ke lantai. Ratchet tinggi lebih mudah oleng. Benturan miring yang menyangkut tonjolan 2 atau 4 memberi torsi lebih besar daripada profil rapat 9. Kunci melemah jika impuls puntir melewati ambang Bit.</p>
 <p><b>Gesekan dan rel.</b> Bit datar mendorong orbit lewat gesekan, tetapi juga mengerem selip. Kemiringan mangkuk mempercepat gasing ke pusat. Di rel, laju mengikuti putaran × radius gigi. Accel 16T berpotensi lebih cepat dan lebih boros daripada Rush 10T. Lekukan atas membelokkan Dash lebih lurus ke pusat. Di Bucket tidak ada rel.</p>
 <p><b>Arah putaran.</b> Putaran sama membuat tepi saling bergesekan kuat. Pada putaran berlawanan, tepi yang lebih cepat dapat mempercepat lawannya. Tabrakan frontal tetap bisa keras karena kecepatan gerak kedua gasing dijumlahkan.</p>
-<p><b>Winder.</b> Coba Soft untuk menunda kontak, Drop untuk mengubah tinggi sisi yang menghantam, atau X-Dash untuk cepat menyentuh rel. Hasil bergantung pada Bit, posisi dan tarikan. Semua profil dan koefisien adalah pendekatan game.</p>`
+<p><b>Winder.</b> Coba Soft untuk menunda kontak, Drop untuk mengubah tinggi sisi yang menghantam, atau X-Dash untuk meluncur sejajar rel dan langsung Xtreme Dash. X-Dash paling banyak menghasilkan poin, tetapi tarikan mentok bisa membuat gasing Attack keluar sendiri. Hasil bergantung pada Bit, posisi dan tarikan. Semua profil dan koefisien adalah pendekatan game.</p>`
 function pause(help){popup(help?'Cara Main':'Jeda',help?'<details class="physics"><summary>Panduan fisika dan teknik</summary>'+guide+'</details>Putaran berlawanan dapat memindahkan spin ke gasing yang lebih lambat. Benturan keras membuat gasing oleng. Bit Elevate membantu saat putaran hampir habis.<p>Pilih Blade, Ratchet, Bit dan peluncur lewat <b>Rakit</b>. Pilih lawan putar kiri atau kanan di menu yang sama.</p>Pilih arena lewat <b>Stadion</b>. Di Bucket hanya Spin dan Burst yang berlaku. Pilih gasing, lalu tekan <b>Mulai</b>. Datar memulai di pusat. Soft bergerak menyusuri tepi agar kontak tertunda. Drop memiringkan Blade. X-Dash mendekatkan Bit ke rel. Preset peluncur dapat disetel lagi.<p>Untuk <b>Winder</b>, geser badan biru di sisi kiri arena atau pilih posisi. Atur tinggi, kemiringan dan arah panah. Peluncuran tinggi meningkatkan pantulan. Rel mengubah putaran menjadi laju. Benturan serong menambah risiko Burst. Arah 0° menuju kanan, sudut negatif menuju atas. Tahan arena, tombol Tahan, atau Spasi untuk mengisi bar tenaga yang naik turun. Lepas tepat saat SHOOOT! ketika bar di puncak; tangan lalu menarik peluncur dan gasing meluncur. Untuk <b>String</b>, geser rumah gulungan merah. Bar String bergerak lebih tenang. Melepas tepat di puncak bar dengan Blade ≥37 g dapat membuat gigi melompat. Kemiringan maksimum String 55°, Winder 40°. Angka merupakan setelan game.</p><p> Setelah dilepas, kedua gasing bergerak otomatis. Bar V menunjukkan laju relatif. Xtreme Dash terjadi saat Bit mengait rel. Gigi lebih banyak bisa menghasilkan laju lebih tinggi, tetapi menguras putaran. Jumlah yang tidak tercatat diasumsikan 12 gigi.</p>Putaran lawan habis +1<br>Pengunci 🔒 lawan habis (Burst) +2<br>Keluar lewat merah +2<br>Keluar lewat emas +3<p>Raih 4 poin untuk menang.</p>':'Pertandingan dihentikan sementara.','Kembali')}
 $('help').onclick=()=>pause(true)
 onkeydown=e=>{if(busy())return;let k=e.code;if(e.target.type==='range'&&k.startsWith('Arrow'))return;if((k=='KeyP'||k=='Escape')&&!pvp)pause(false);if(k=='Space'||k.startsWith('Arrow'))e.preventDefault();if(k=='Space'&&!e.repeat&&state!=='play'){if(winding()&&!drag&&!moving)startCharge();else go.click()};keys[k]=1}
@@ -1702,9 +1706,9 @@ function finishLocal(i,n,burst){
 }
 function showResult({i,n,burst}){
  state='end';let tie=i<0;if(!tie)points[i]+=n
- $('score').textContent=points.join(' - ');let won=!tie&&points[i]>=4,rival=pvp?'Lawan':cup.on?who(rivalId()):'COM';tie?sfx.ui():i===me?sfx.win():sfx.lose();hud()
+ $('score').textContent=points.join(' - ');let won=!tie&&points[i]>=goal(),rival=pvp?'Lawan':cup.on?who(rivalId()):'COM';tie?sfx.ui():i===me?sfx.win():sfx.lose();hud()
  popup(tie?'Seri!':(i===me?'Kamu':rival)+' menang'+(won?'!':' ronde '+round),(tie?'Kedua gasing selesai bersamaan. Ronde ini diulang.':(burst?'Burst Finish':['','Spin Finish','Over Finish','Xtreme Finish'][n])+'  +'+n+' poin')+'<p>Skor '+tag(0)+' '+points[0]+' – '+points[1]+' '+(pvp?tag(1):rival)+'</p>'+summary(),
- won?(cup.on?'Lihat bagan':'Main lagi'):tie?'Ulangi ronde':'Ronde berikut',()=>{if(cup.on)return nextBattle(i,won);if(won&&pvp)nextMatch();if(won&&!pvp){streak=i===0?streak+1:0;if(streak>best){best=streak;store('beyplay-best',best)}}if(won)restart();else{if(!tie)round++;prepare()}})
+ won?(cup.on?boardName():'Main lagi'):tie?'Ulangi ronde':'Ronde berikut',()=>{if(cup.on)return nextBattle(i,won);if(won&&pvp)nextMatch();if(won&&!pvp){streak=i===0?streak+1:0;if(streak>best){best=streak;store('beyplay-best',best)}}if(won)restart();else{if(!tie)round++;prepare()}})
 }
 const speed=[190,132,140,165],force=[1.23,.92,.87,1.06],armor=[1.08,.64,1.04,.9],drain=[4.8,4.2,2.75,4]
 let quake=0
@@ -1892,7 +1896,10 @@ function rotor(b){return 340*b.inertia}
 // lock: strength of the ratchet's static lock.
 // click: the most one hit can loosen the lock, in %.
 // drag: tip and air friction on the spin; lower lasts longer.
-const motion={drag:1,click:22,lock:.68,drive:2.6,grip:3500,launch:1.6,rail:1.3,ko:1.25,time:1,skid:0,slam:1}
+// lip: a steady, low top has to climb over the rail to leave through a pocket, and its
+// gear catches there; it needs this many times the speed of one that was just hit.
+// notch: speed kept when the back notch turns a dash sharply toward the center.
+const motion={notch:.62,lip:1.3,drag:1,click:22,lock:.68,drive:2.6,grip:3500,launch:1.6,rail:1.3,ko:1.25,time:1,skid:0,slam:1}
 function pitchRadius(b){return 5.7*b.teeth/12*motion.rail}
 function kinetic(b){
  return .5*(b.mass*(b.vx*b.vx+b.vy*b.vy+b.vz*b.vz)+rotor(b)*(b.spin*omegaScale)**2)
@@ -1931,7 +1938,7 @@ function alongRail(b,dt,i){
  let bend=stadium===4&&Math.abs(nx)>.95&&b.run>.45
  if(b.rail===0||notch||bend||b.run>[1.85,2.05,1.82,0,1.68,1.78][stadium]||b.wobble>.65){
   let tangent=notch?.04:b.inner?.54:bend?-.34:stadium===1?.38:.24
-  let inward=Math.sqrt(1-tangent*tangent),exit=Math.abs(v)*.95
+  let inward=Math.sqrt(1-tangent*tangent),exit=Math.abs(v)*(notch?motion.notch:.95)
   b.vx=(-nx*inward-ny*tangent*b.railDir)*exit
   b.vy=(-ny*inward+nx*tangent*b.railDir)*exit
   if(b.gimmick==='barrier'){b.barrier=2;popAt(b,'BARRIER!','#c58bff')}
@@ -2005,7 +2012,7 @@ for(let i=0;i<2;i++){
   nx=cos(a)/ax;ny=sin(a)/ay
   let m=hypot(nx,ny);nx/=m;ny/=m
   d=b.vx*nx+b.vy*ny
-  if(stadium!==3&&hole>=0&&((b.hit&&d>65*motion.ko)||d>340*motion.ko||d>220*motion.ko&&b.wobble>.39)){exit=exit?[-1,0]:[1-i,hole===2?3:2];continue}
+  if(stadium!==3&&hole>=0&&((b.hit&&d>65*motion.ko)||d>340*motion.ko*(b.hit?1:motion.lip)||d>220*motion.ko&&b.wobble>.39)){exit=exit?[-1,0]:[1-i,hole===2?3:2];continue}
   let inc=d/(hypot(b.vx,b.vy)||1)
   if(stadium!==3&&engage&&inc>=motion.skid&&inc<=motion.slam&&mesh(b,cos(a),sin(a)))continue
   b.x=(ax-1)*cos(a);b.y=(ay-1)*sin(a)
@@ -2269,7 +2276,7 @@ let last=0,remainder=0;
 const frameErrors=new Set()
 function loop(ms){try{frame(ms)}catch(e){let k=e&&e.message;if(!frameErrors.has(k)){frameErrors.add(k);console.error('BeyPlay frame error:',e)}}requestAnimationFrame(loop)}
 function frame(ms){let dt=Math.min(.05,(ms-last)/1000);last=ms;
-let fighting=['aim','count','play','finish','wait'].includes(state)&&!$('menu').open;music.set(fighting?'battle':'menu');music.heat(state==='play'?(points.some(p=>p>=3)?1.2:1):state==='finish'?.8:.3);hum(fighting&&!$('box').open&&(state==='play'||state==='finish'));if(!busy()||pvp?.paired){clock+=dt;if(state==='finish'){
+let fighting=['aim','count','play','finish','wait'].includes(state)&&!$('menu').open;music.set(fighting?'battle':'menu');music.heat(state==='play'?(points.some(p=>p>=goal()-1)?1.2:1):state==='finish'?.8:.3);hum(fighting&&!$('box').open&&(state==='play'||state==='finish'));if(!busy()||pvp?.paired){clock+=dt;if(state==='finish'){
  delay+=dt;updateParticles(dt)
  if(delay>=.8){showResult(result);return}
 }if(state==='count'){countdown-=dt;let c=countdown>.45?String(Math.ceil((countdown-.45)/.4)):'GO SHOOT!';if(c!==called){called=c;$('status').textContent=c;sfx.count(c)}if(countdown<=0)start(pending)}
@@ -2292,7 +2299,7 @@ function flight(arena,preset,bit,power){
  stadium=arena;R=arenas[arena][2];elapsed=.26;state='play';resetReport()
  let p=specimen('DranSword','3-60',bit,preset,power),q=specimen('WizardRod','3-60','B',0,.95)
  players=[p,q]
- placeShot(p,positions[[4,3,0,3][preset]].reduce((o,v,i)=>({...o,[i?'y':'x']:v}),{}),angles[preset],[0,90,-29,140][preset]*tau/360,1.19*(.64+.45*power),0,0)
+ placeShot(p,positions[[4,3,0,3][preset]].reduce((o,v,i)=>({...o,[i?'y':'x']:v}),{}),angles[preset],[0,90,-29,80][preset]*tau/360,1.19*(.64+.45*power),0,0)
  p.vx*=p.spin/100;p.vy*=p.spin/100
  q.x=54;q.y=-23;q.vx=-94*q.spin/100;q.vy=31*q.spin/100
  let path=[]
@@ -2412,7 +2419,7 @@ function comCombo(){
  if(level>=2&&(level===3||roundRoll(1)<.5)){let c=metaPick(roundRoll(2));return [c.id,c.rat,c.bit,true]}
  return null
 }
-function comPower(){let [a,b]=cup.on?stagePower[Math.min(2,cup.stage)]:levelPower[level];return a+random()*(b-a)}
+function comPower(){let [a,b]=cup.on?stagePower[cupTier()]:levelPower[level];return a+random()*(b-a)}
 const comboName=(id,r,k,cx)=>{[id,r,k,cx]=fixCombo(id,r,k,cx);let ratchet=rats[r][0]==='I-60'?'':rats[r][0];return cx?cxName(id,cx)+' '+cxCode(cx)+ratchet+tips[k][0]:blades[id][0]+(ratchet?' '+ratchet:' ')+tips[k][0]}
 function arcadeScreen(){
  screen('<h2>Arcade</h2><p class=lead>Pilih kekuatan COM. Level Meta memakai combo yang paling sering masuk top cut turnamen Beyblade X, Oktober–November 2026.</p><div class=levels>'+
@@ -2420,7 +2427,7 @@ function arcadeScreen(){
  '</div><p class=lead>Menang beruntun: <b>'+streak+'</b> · Rekor: <b>'+best+'</b></p><div class=acts><button data-do=menu>Menu</button><button class=main data-do=go>Main</button></div>',
  {pick:i=>{level=i;store('beyplay-level',i);arcadeScreen()},menu:home,go:()=>{pvpLeave(true);leaveCup();leaveMenu();prepare()}})
 }
-const M=$('menu'),foes=['Raka','Mika','Juno','Vega','Dante','Sora','Nadia'],stages=['8 BESAR','SEMIFINAL','FINAL'],venues=[0,1,4]
+const M=$('menu'),foes=['Raka','Mika','Juno','Vega','Dante','Sora','Nadia','Bima','Kirana','Rio','Tara','Elang','Yuki','Arga','Lana'],stages=['8 BESAR','SEMIFINAL','FINAL'],venues=[0,1,4]
 const who=i=>i?foes[i-1]:'Kamu',combo=d=>comboName(d.id,d.rat,d.bit,d.cx)
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let myDeck=[['DranSword','3-60','F'],['WizardRod','9-60','B'],['HellsHammer','4-80','T']].map(([b,r,t])=>({id:findId(blades,b),rat:findId(rats,r),bit:findId(tips,t)}))
@@ -2448,9 +2455,9 @@ function home(){
  let live=cup.go&&!cup.over
  screen('<img class=brand alt=BeyPlay src="'+$('logo').src+'"><p class=label>PILIH MODE</p><div class=modes>'+
  '<button class=mode data-do=arcade><img alt="" src="'+thumb(0,findId(blades,'DranSword'))+'"><b>ARCADE</b>Duel bebas lawan COM. Pilih Blade, stadion, dan lawan sesukamu.<em>Level '+levels[level][0]+' · rekor '+best+' menang</em></button>'+
- '<button class=mode data-do=cup><img alt="" src="'+thumb(0,findId(blades,'PhoenixWing'))+'"><b>TOURNAMENT</b>Kalahkan 3 lawan dan jadi juara. Bawa 3 gasing tanpa part kembar.<em>'+(live?'Lanjutkan · '+stages[cup.stage]:'8 Blader · 3on3 · '+trophies+' trofi')+'</em></button><button class=mode data-do=pvp><img alt="" src="'+thumb(0,findId(blades,'Cobalt Dragoon'))+'"><b>VS TEMAN</b>Duel dengan teman di HP masing-masing lewat kode room.<em>'+(pvp?'Room '+pvp.code+' aktif':'2 HP · 1 lawan 1 · 4 poin')+'</em></button></div>'+
+ '<button class=mode data-do=cup><img alt="" src="'+thumb(0,findId(blades,'PhoenixWing'))+'"><b>TOURNAMENT</b>Quick, Swiss, Liga, atau Double Elimination. Bawa 3 gasing tanpa part kembar.<em>'+(live?'Lanjutkan · '+cupLabel():formats.length+' format · 3on3 · '+trophies+' trofi')+'</em></button><button class=mode data-do=pvp><img alt="" src="'+thumb(0,findId(blades,'Cobalt Dragoon'))+'"><b>VS TEMAN</b>Duel dengan teman di HP masing-masing lewat kode room.<em>'+(pvp?'Room '+pvp.code+' aktif':'2 HP · 1 lawan 1 · 4 poin')+'</em></button></div>'+
  '<div class=acts>'+(playing&&['play','aim','count','wait','finish'].includes(state)?'<button class=main data-do=back>Kembali ke duel</button>':'')+'<button data-do=intro>Panduan awal</button><button data-do=help>Cara Main</button><button data-do=settings>Pengaturan</button>'+(canInstall()?'<button data-do=install>Pasang aplikasi</button>':'')+'</div>',
- {arcade:arcadeScreen,cup:()=>{pvpLeave(true);live?cup.go():deckScreen()},pvp:()=>pvp?.paired?leaveMenu():pvpScreen(),intro:()=>intro(),help:()=>pause(true),settings:()=>settings(home),install:installApp,back:leaveMenu})
+ {arcade:arcadeScreen,cup:()=>{pvpLeave(true);live?cup.go():formatScreen()},pvp:()=>pvp?.paired?leaveMenu():pvpScreen(),intro:()=>intro(),help:()=>pause(true),settings:()=>settings(home),install:installApp,back:leaveMenu})
 }
 // Deck editor before a match, order only while a match is running.
 // Part keys for the no-repeat rule: CX entries sharing a Main Blade are one part.
@@ -2473,9 +2480,9 @@ function deckScreen(order=false){
   (needsI60(d.id,d.bit)?'<select disabled aria-label="Ratchet gasing '+(j+1)+'"><option>Ratchet: '+ratNote(d.id,d.bit).toLowerCase()+'</option></select>':sel2(j,'rat','Ratchet',opt(rats,'rat',j,x=>x[0],d.rat,i=>rats[i][0]!=='I-60')))+sel2(j,'bit','Bit',opt(tips,'bit',j,x=>x[0]+' · '+x[1],d.bit))
  screen('<h2>'+(order?'Susun Ulang':'Deck 3on3')+'</h2><p class=lead>'+(order?'Tiga battle selesai tanpa pemenang. Skor '+points.join(' - ')+'. Atur lagi urutan gasingmu, part tidak boleh diganti.':'Pilih 3 gasing dan urutannya. Part yang sudah dipakai gasing lain tidak bisa dipilih.')+'</p><div class=slots>'+
  myDeck.map((d,j)=>'<div class=slot><div class=top><span>Gasing '+(j+1)+'</span><button data-do=move data-n='+j+' aria-label="Tukar gasing '+(j+1)+' dengan '+((j+1)%3+1)+'">⇅</button></div><img alt="" src="'+thumb(0,d.id,d.cx)+'">'+(order?'<p>'+combo(d)+'</p>':slot(d,j))+'</div>').join('')+'</div>'+
- (order?'':'<details class=physics><summary>Aturan turnamen</summary><p>Spin +1, Burst +2, Over +2, Xtreme +3. Yang lebih dulu 4 poin menang.</p><p>Gasing nomor 1 lawan nomor 1, dan seterusnya. Urutan terkunci selama pertandingan. Kalau 3 battle belum cukup, urutan disusun ulang. Battle seri diulang dengan gasing yang sama.</p><p>Tiap part hanya boleh dipakai sekali dalam deck. Lock Chip Custom Line boleh dipakai lagi, kecuali Valkyrie dan Emperor. Ratchet terpadu (I-60) hanya untuk Blade atau Bit yang memilikinya.</p><p>Tahan untuk mengisi bar tenaga saat 3, 2, 1, GOOO, lalu lepas tepat saat SHOOOT!. Terlalu cepat, terlambat, atau tarikan lemah dihitung gagal launch. Dua kali gagal dalam satu battle memberi lawan 1 poin.</p><p>Mengacu pada regulasi resmi Beyblade X edisi 12, Maret 2026. Bagan 8 Blader dan stadion tiap babak adalah pilihan game ini.</p></details>')+
- '<div class=acts>'+(order?'':'<button data-do=menu>Menu</button>')+'<button class=main data-do=ok>'+(order?'Lanjutkan pertandingan':'Lihat bagan')+'</button></div>',
- {move:j=>{let k=(j+1)%3;[myDeck[j],myDeck[k]]=[myDeck[k],myDeck[j]];deckScreen(order)},menu:home,ok:()=>{if(order)return resumeCup();if(!cup.go||cup.over)newCup();bracket()}})
+ (order?'':'<details class=physics><summary>Aturan turnamen</summary><p>Spin +1, Burst +2, Over +2, Xtreme +3. Yang lebih dulu '+(format==='swiss'||format==='double'?'4 poin menang, 7 poin di '+(format==='swiss'?'Top 4':'grand final'):'4 poin menang')+'.</p><p><b>'+formats.find(x=>x[0]===format)[1]+'.</b> '+formats.find(x=>x[0]===format)[3]+'</p><p>Gasing nomor 1 lawan nomor 1, dan seterusnya. Urutan terkunci selama pertandingan. Kalau 3 battle belum cukup, urutan disusun ulang. Battle seri diulang dengan gasing yang sama.</p><p>Tiap part hanya boleh dipakai sekali dalam deck. Lock Chip Custom Line boleh dipakai lagi, kecuali Valkyrie dan Emperor. Ratchet terpadu (I-60) hanya untuk Blade atau Bit yang memilikinya.</p><p>Tahan untuk mengisi bar tenaga saat 3, 2, 1, GOOO, lalu lepas tepat saat SHOOOT!. Terlalu cepat, terlambat, atau tarikan lemah dihitung gagal launch. Dua kali gagal dalam satu battle memberi lawan 1 poin.</p><p>Mengacu pada regulasi resmi Beyblade X edisi 12, Maret 2026. Target 7 poin di babak akhir mengikuti kebiasaan turnamen komunitas. Jumlah Blader dan stadion tiap babak adalah pilihan game ini.</p></details>')+
+ '<div class=acts>'+(order?'':'<button data-do=menu>Menu</button><button data-do=format>Format</button>')+'<button class=main data-do=ok>'+(order?'Lanjutkan pertandingan':boardName())+'</button></div>',
+ {move:j=>{let k=(j+1)%3;[myDeck[j],myDeck[k]]=[myDeck[k],myDeck[j]];deckScreen(order)},menu:home,format:()=>formatScreen(),ok:()=>{if(order)return resumeCup();if(!cup.go||cup.over||cup.fmt!==format)newCup();bracket()}})
  M.querySelectorAll('select').forEach(x=>x.onchange=()=>{let y=M.scrollTop,{j,key}=x.dataset,d=myDeck[j],v=+x.value
   if(['lock','over','assist'].includes(key))d.cx[key]=v;else{d[key]=v;if(key==='id')d.cx=null}
   let [id,rat,bit,cx]=fixCombo(d.id,d.rat,d.bit,d.cx);if(clash(j,'rat',rat))rat=rats.findIndex((x,i)=>x[0]!=='I-60'&&!clash(j,'rat',i));myDeck[j]={id,rat,bit,cx};deckScreen();M.scrollTop=y;M.querySelector('select[data-j="'+j+'"][data-key='+key+']')?.focus()})
@@ -2483,7 +2490,7 @@ function deckScreen(order=false){
 // Quarterfinal rivals bring random decks, semifinal rivals one meta combo,
 // and the finalist a full winning meta deck.
 function foeDeck(){
- let st=cup.stage||0
+ let st=cupTier()
  if(st>=2)return shuffle(metaDecks[Math.floor(random()*metaDecks.length)].map(j=>({...metaCombos[j]})))
  let deck=st===1?[{...metaPick(random())}]:[],pick=(list,key,ok)=>{let c=list.map((_,i)=>i).filter(i=>ok(i)&&!deck.some(d=>d[key]===i&&!(key==='rat'&&rats[i][0]==='I-60')));return c[Math.floor(random()*c.length)]}
  while(deck.length<3){
@@ -2494,19 +2501,131 @@ function foeDeck(){
  }
  return shuffle(deck)
 }
-function newCup(){leaveCup();cup={on:false,stage:0,rounds:[shuffle([0,1,2,3,4,5,6,7])],over:false,go:bracket}}
-function rivalId(){let r=cup.rounds[cup.stage];return r[r.indexOf(0)^1]}
+// ---- Tournament formats ----
+// Quick is the 8-Blader knockout above. The others share one table of
+// {id,w,l,d (points won minus lost),opp,beat,drop (round of the last loss)} and
+// cup.pairs, the matches of the current round. You are always id 0.
+const formats=[
+ ['quick','Quick Tournament','8 Blader · 3 pertandingan · sekali kalah gugur','Bagan 8 Blader. Sekali kalah langsung gugur, menang tiga kali jadi juara.'],
+ ['swiss','Swiss + Top 4','16 Blader · 4 sampai 6 pertandingan','Empat ronde Swiss: tiap ronde kamu melawan Blader dengan rekor setara, tanpa lawan yang sama. Empat teratas lanjut ke semifinal dan final.'],
+ ['liga','Liga','6 Blader · 5 pertandingan','Semua Blader saling bertemu sekali. Kemenangan terbanyak jadi juara. Kalau sama, dihitung selisih poin, lalu hasil pertemuan langsung.'],
+ ['double','Double Elimination','8 Blader · gugur setelah 2 kekalahan','Kekalahan pertama memindahkanmu ke bagan bawah, kekalahan kedua membuatmu gugur. Di grand final, Blader dari bagan bawah harus menang dua kali.']]
+const SWISS=4,LIGA=5
+let format='quick'
+try{let f=localStorage.getItem('beyplay-format');if(formats.some(x=>x[0]===f))format=f}catch{}
+function formatScreen(){
+ let live=cup.go&&!cup.over
+ screen('<h2>Format Turnamen</h2>'+(live?'<p class=lead><b>'+formats.find(x=>x[0]===cup.fmt)[1]+'</b> masih berjalan. Memilih format lain memulai turnamen baru.</p>':'<p class=lead>Semua format memakai deck 3on3.</p>')+'<div class=levels>'+
+ formats.map(([id,n,d],i)=>'<button class="lvl'+(id===format?' on':'')+'" data-do=pick data-n='+i+' aria-pressed='+(id===format)+'><b>'+n+'</b>'+d+'</button>').join('')+
+ '</div><p class=lead>'+formats.find(x=>x[0]===format)[3]+'</p><div class=acts><button data-do=menu>Menu</button><button class=main data-do=go>Atur deck</button></div>',
+ {pick:i=>{format=formats[i][0];store('beyplay-format',format);formatScreen()},menu:home,go:()=>deckScreen()})
+}
+const goal=()=>cup.on?cup.goal||4:4
+const boardName=()=>(cup.on?cup.fmt:format)==='quick'?'Lihat bagan':'Lihat klasemen'
+const cupTier=()=>{let n=cup.stage||0;return cup.fmt==='swiss'||cup.fmt==='liga'?Math.min(2,n>>1):cup.fmt==='double'?(n>2?2:n?1:0):Math.min(2,n)}
+const cupVenue=()=>cup.fmt==='quick'?venues[cup.stage]:[0,1,5,2,4][cup.stage%5]
+function cupLabel(){
+ let n=cup.stage
+ if(cup.fmt==='swiss')return n<SWISS?'SWISS '+(n+1)+'/'+SWISS:['SEMIFINAL','FINAL'][n-SWISS]
+ if(cup.fmt==='liga')return 'LIGA '+(n+1)+'/'+LIGA
+ if(cup.fmt==='double')return cup.goal===7?'GRAND FINAL':(cup.table.find(x=>x.id===0).l?'BAGAN BAWAH':'BAGAN ATAS')+' '+(n+1)
+ return stages[n]
+}
+function newCup(){
+ leaveCup();cup={on:false,fmt:format,goal:4,stage:0,over:false,go:bracket}
+ if(format==='quick'){cup.rounds=[shuffle([0,1,2,3,4,5,6,7])];return}
+ cup.table=shuffle([...Array({swiss:16,liga:LIGA+1,double:8}[format]).keys()]).map(id=>({id,w:0,l:0,d:0,opp:[],beat:[],drop:-1}))
+ cup.order=cup.table.map(x=>x.id);cup.note='';pairRound()
+}
+const ranked=()=>[...cup.table].sort((a,b)=>b.w-a.w||b.d-a.d||b.beat.includes(a.id)-a.beat.includes(b.id)||cup.order.indexOf(a.id)-cup.order.indexOf(b.id))
+// Pair neighbours in the list, skipping rematches. If none is left, allow one.
+function pairUp(list,strict=true){
+ let go=l=>{if(!l.length)return []
+  let [a,...rest]=l
+  for(let b of rest){if(strict&&a.opp.includes(b.id))continue;let more=go(rest.filter(x=>x!==b));if(more)return [[a.id,b.id],...more]}
+  return null}
+ return go(list)||pairUp(list,false)
+}
+// Set cup.pairs for this round, or the champion when nothing is left to play.
+function pairRound(){
+ let n=cup.stage,t=cup.table
+ cup.goal=4;cup.pairs=[]
+ if(cup.fmt==='liga'){
+  if(n===LIGA)return cup.champ=ranked()[0].id
+  // Circle method: one Blader stays, the rest move one seat each round.
+  let o=cup.order,ring=o.slice(1),seat=[o[0],...ring.map((_,i)=>ring[(i+n)%ring.length])]
+  return cup.pairs=Array.from({length:seat.length/2},(_,i)=>[seat[i],seat[seat.length-1-i]])
+ }
+ if(cup.fmt==='swiss'){
+  if(n<SWISS)return cup.pairs=pairUp(ranked())
+  if(n===SWISS){let q=ranked().map(x=>x.id);cup.rounds=[[q[0],q[3],q[1],q[2]]]}
+  let cut=cup.rounds[n-SWISS];cup.goal=7
+  if(cut.length===1)return cup.champ=cut[0]
+  return cup.pairs=cut.filter((_,i)=>i%2===0).map((a,i)=>[a,cut[2*i+1]])
+ }
+ let up=t.filter(x=>!x.l),low=t.filter(x=>x.l===1).sort((a,b)=>a.drop-b.drop),sit=null
+ if(up.length+low.length===1)return cup.champ=(up[0]||low[0]).id
+ if(up.length<2&&low.length<2||!up.length){cup.goal=7;return cup.pairs=[[...up,...low].map(x=>x.id)]}
+ // The Blader who dropped down last sits out when the lower bracket is odd.
+ if(low.length%2)sit=low.pop()
+ // Survivors meet Bladers who just dropped, not each other.
+ let old=low.filter(x=>x.drop<n-1),fresh=low.filter(x=>x.drop===n-1),mix=[]
+ while(old.length||fresh.length){if(old.length)mix.push(old.shift());if(fresh.length)mix.push(fresh.shift())}
+ cup.pairs=[...(up.length>1?pairUp(up):[]),...(mix.length?pairUp(mix):[])]
+}
+// Book one round: your result, and the other matches played out behind the scenes.
+function settle(win){
+ let cut=cup.fmt==='swiss'&&cup.stage>=SWISS,next=[],row=id=>cup.table.find(x=>x.id===id)
+ for(let [a,b] of cup.pairs){
+  let mine=a===0||b===0,w=mine?(win?0:a||b):random()<.5?a:b,l=w===a?b:a,diff=mine?Math.abs(points[0]-points[1]):1+Math.floor(random()*cup.goal)
+  next.push(w)
+  if(cut){if(l===0)cup.outAt=cupLabel();continue}
+  let W=row(w),L=row(l);W.w++;L.l++;W.d+=diff;L.d-=diff;W.opp.push(l);L.opp.push(w);W.beat.push(l);L.drop=cup.stage
+ }
+ if(cut)cup.rounds.push(next)
+ cup.stage++;pairRound()
+}
+// After your match: go on until your next one, or to the end when you are done.
+function advance(win){
+ settle(win);cup.note=''
+ while(cup.champ==null&&!cup.pairs.some(p=>p.includes(0))){
+  if(cup.fmt==='double'&&cup.table.find(x=>x.id===0).l<2)cup.note='Kamu tidak bertanding di ronde '+(cup.stage+1)+' dan langsung lanjut. '
+  settle()
+ }
+ cup.over=cup.champ!=null
+ if(cup.champ===0){trophies++;store('beyplay-cups',trophies)}
+ leaveCup();prepare();win?sfx.win():sfx.lose();bracket()
+}
+function tree(rounds,labels,size){
+ return '<div class=tree style="grid-template-columns:repeat('+labels.length+',1fr);min-height:'+size*31+'px">'+labels.map((h,k)=>'<div><h3>'+h+'</h3><section>'+Array.from({length:size>>k},(_,i)=>{
+  let id=rounds[k]?.[i],gone=id!=null&&rounds[k+1]&&!rounds[k+1].includes(id)
+  return '<p class="'+(id===0?'me ':'')+(gone?'out':'')+'">'+(id==null?'?':who(id))+'</p>'}).join('')+'</section></div>').join('')+'</div>'
+}
+function standings(){
+ let champ=cup.champ===0,list=ranked(),place=list.findIndex(x=>x.id===0)+1,row=list[place-1],cut=cup.fmt==='swiss'&&cup.stage>=SWISS
+ let line=(x,i)=>'<tr class="'+(x.id===0?'me':'')+(cup.fmt==='swiss'&&i===3?' cutline':'')+(cup.fmt==='double'&&x.l>1?' out':'')+'"><td>'+(i+1)+'<td>'+who(x.id)+'<td>'+x.w+'-'+x.l+'<td>'+(x.d>0?'+':'')+x.d+(cup.fmt==='double'?'<td>'+(x.l>1?'Gugur':x.l?'Bawah':'Atas'):'')+'</tr>'
+ if(cup.fmt==='double')list.sort((a,b)=>(a.id===cup.champ?-1:b.id===cup.champ?1:0)||a.l-b.l||b.drop-a.drop||b.w-a.w)
+ let head=champ?'KAMU JUARA!':cup.over?(cup.fmt==='liga'?'Kamu peringkat '+place:cup.fmt==='double'?'Kamu gugur':cup.outAt?'Kamu gugur di '+cup.outAt:'Tidak lolos Top 4'):cupLabel()
+ let text=cup.over?(champ?formats.find(x=>x[0]===cup.fmt)[1]+' selesai. Total trofi: '+trophies+'.':'Juara kali ini: '+who(cup.champ)+'. '+(cup.fmt==='swiss'&&!cup.outAt?'Kamu selesai di peringkat '+place+'. ':'')+'Ubah deck dan coba lagi.')
+  :cup.note+'Lawanmu: <b>'+who(rivalId())+'</b> · '+['deck acak','deck dengan 1 combo meta','deck meta juara'][cupTier()]+' · target '+cup.goal+' poin · Stadion '+arenas[cupVenue()].slice(0,2).join(' ')+'<br>Rekormu '+row.w+'-'+row.l+'. Deck lawan baru terlihat saat battle.'
+ screen((champ?'<div class=art><img class=turn alt="" src="'+thumb(0,myDeck[0].id,myDeck[0].cx)+'"></div>':'')+'<h2>'+head+'</h2><p class=lead>'+text+'</p>'+(cut?tree(cup.rounds,['SEMIFINAL','FINAL','JUARA'],4):'')+
+ '<div class=acts><button data-do=menu>Menu</button><button data-do=format>Format</button><button data-do=deck>Ubah deck</button><button class=main data-do=go>'+(cup.over?'Turnamen baru':'Mulai pertandingan')+'</button></div>'+
+ '<table class=table><thead><tr><th>#<th>Blader<th>M-K<th>Selisih'+(cup.fmt==='double'?'<th>Bagan':'')+'</tr></thead><tbody>'+list.map(line).join('')+'</tbody></table>',
+ {menu:home,format:()=>formatScreen(),deck:()=>{format=cup.fmt;deckScreen()},go:()=>{if(cup.over){format=cup.fmt;newCup();bracket()}else startMatch()}})
+}
+function rivalId(){let r=cup.fmt==='quick'?cup.rounds[cup.stage]:cup.pairs.find(p=>p.includes(0));return r[r.indexOf(0)^1]}
 function bracket(){
  cup.go=bracket
+ if(cup.fmt!=='quick')return standings()
  let champ=cup.over&&cup.rounds[3][0]===0,cols=[0,1,2,3].map(s=>'<div><h3>'+[...stages,'JUARA'][s]+'</h3><section>'+Array.from({length:8>>s},(_,i)=>{
   let id=cup.rounds[s]?.[i],gone=id!=null&&cup.rounds[s+1]&&!cup.rounds[s+1].includes(id)
   return '<p class="'+(id===0?'me ':'')+(gone?'out':'')+'">'+(id==null?'?':who(id))+'</p>'}).join('')+'</section></div>').join('')
- screen((champ?'<div class=art><img class=turn alt="" src="'+thumb(0,myDeck[0].id,myDeck[0].cx)+'"></div>':'')+'<h2>'+(champ?'KAMU JUARA!':cup.over?'Kamu gugur di '+stages[cup.stage-1]:stages[cup.stage])+'</h2><p class=lead>'+(cup.over?(champ?'Tiga lawan tumbang, termasuk deck meta di final. Total trofi: '+trophies+'.':'Juara kali ini: '+who(cup.rounds[3][0])+'. Ubah deck dan coba lagi.'):'Lawanmu: <b>'+who(rivalId())+'</b> · '+['deck acak','deck dengan 1 combo meta','deck meta juara'][cup.stage]+' · Stadion '+arenas[venues[cup.stage]].slice(0,2).join(' ')+'<br>Deck lawan baru terlihat saat battle.')+'</p><div class=tree>'+cols+'</div><div class=acts><button data-do=menu>Menu</button><button data-do=deck>Ubah deck</button><button class=main data-do=go>'+(cup.over?'Turnamen baru':'Mulai pertandingan')+'</button></div>',
- {menu:home,deck:()=>deckScreen(),go:()=>{if(cup.over){newCup();bracket()}else startMatch()}})
+ screen((champ?'<div class=art><img class=turn alt="" src="'+thumb(0,myDeck[0].id,myDeck[0].cx)+'"></div>':'')+'<h2>'+(champ?'KAMU JUARA!':cup.over?'Kamu gugur di '+stages[cup.stage-1]:stages[cup.stage])+'</h2><p class=lead>'+(cup.over?(champ?'Tiga lawan tumbang, termasuk deck meta di final. Total trofi: '+trophies+'.':'Juara kali ini: '+who(cup.rounds[3][0])+'. Ubah deck dan coba lagi.'):'Lawanmu: <b>'+who(rivalId())+'</b> · '+['deck acak','deck dengan 1 combo meta','deck meta juara'][cup.stage]+' · Stadion '+arenas[venues[cup.stage]].slice(0,2).join(' ')+'<br>Deck lawan baru terlihat saat battle.')+'</p><div class=tree>'+cols+'</div><div class=acts><button data-do=menu>Menu</button><button data-do=format>Format</button><button data-do=deck>Ubah deck</button><button class=main data-do=go>'+(cup.over?'Turnamen baru':'Mulai pertandingan')+'</button></div>',
+ {menu:home,format:()=>formatScreen(),deck:()=>{format=cup.fmt;deckScreen()},go:()=>{if(cup.over){format=cup.fmt;newCup();bracket()}else startMatch()}})
 }
 function enterCup(){
  if(!cup.on){arcadeSave={sel,rat,bit,stadium,points,round};cup.on=true;document.body.classList.add('cup')}
- stadium=venues[cup.stage];paint()
+ stadium=cupVenue();paint()
 }
 function leaveCup(){
  if(!cup.on)return
@@ -2529,6 +2648,7 @@ function nextBattle(i,won){
  cup.slot=0;shuffle(cup.foe);cup.go=()=>deckScreen(true);deckScreen(true)
 }
 function endMatch(win){
+ if(cup.fmt!=='quick')return advance(win)
  let play=cur=>cur.filter((_,j)=>j%2===0).map((a,j)=>{let b=cur[2*j+1];return a&&b?(random()<.5?a:b):win?0:a||b})
  cup.rounds.push(play(cup.rounds[cup.stage++]));cup.over=!win||cup.stage===3
  while(cup.over&&cup.rounds.length<4)cup.rounds.push(play(cup.rounds.at(-1)))
@@ -2538,8 +2658,8 @@ function endMatch(win){
 // Returns after counting a failed launch. The second one in a battle costs a point.
 function launchFault(why='Tarikan terlalu lemah.'){
  if(++cup.faults<2){$('hint').textContent=why+' Pelanggaran 1 dari 2. Sekali lagi, lawan dapat 1 poin.';return}
- cup.faults=0;cue=null;points[1]++;state='end';$('score').textContent=points.join(' - ');sfx.fault();let lost=points[1]>=4
- popup('Pelanggaran launch',why+' Dua kali pelanggaran launch dalam satu battle. '+who(rivalId())+' mendapat +1 poin.<p>Skor '+points.join(' - ')+'</p>',lost?'Lihat bagan':'Ulangi battle',()=>lost?endMatch(false):prepare())
+ cup.faults=0;cue=null;points[1]++;state='end';$('score').textContent=points.join(' - ');sfx.fault();let lost=points[1]>=goal()
+ popup('Pelanggaran launch',why+' Dua kali pelanggaran launch dalam satu battle. '+who(rivalId())+' mendapat +1 poin.<p>Skor '+points.join(' - ')+'</p>',lost?boardName():'Ulangi battle',()=>lost?endMatch(false):prepare())
 }
 $('home').onclick=home
 $('quit').onclick=()=>{$('box').close();if(state==='end')callback?.();home()}
