@@ -2298,7 +2298,7 @@ let fighting=['aim','count','play','finish','wait'].includes(state)&&!$('menu').
  delay+=dt;updateParticles(dt)
  if(delay>=.8){showResult(result);return}
 }if(state==='count'){countdown-=dt;let c=countdown>.45?String(Math.ceil((countdown-.45)/.4)):'GO SHOOT!';if(c!==called){called=c;$('status').textContent=c;sfx.count(c)}if(countdown<=0)start(pending)}
-if(state==='play'||state==='finish'){players.forEach(b=>turn(b,dt));clones.forEach(b=>turn(b,dt))}if(state=='aim'){meter(dt);if(cue)cueTick(dt)}if(state=='play'){remainder+=dt*motion.time;while(remainder>=1/120&&state==='play'){tick(1/120);remainder-=1/120}hud()
+if(state==='play'||state==='finish'){players.forEach(b=>turn(b,dt));clones.forEach(b=>turn(b,dt))}readyClock();if(state=='aim'){meter(dt);if(cue)cueTick(dt)}if(state=='play'){remainder+=dt*motion.time;while(remainder>=1/120&&state==='play'){tick(1/120);remainder-=1/120}hud()
  if(pvp?.host&&(pvp.acc+=dt)>=.5){pvp.acc=0;pvp.net.send('snap',snap())}}draw(clock)}else if(cue){resetPull();go.textContent=goText();cue={t:0,shown:''}}}
 // Run the same collision solver and arena integration in an isolated round.
 const tabNames=['Blade','Bit & Dash','Ratchet','Stadion','Peluncuran','Kiri vs kanan','Skala']
@@ -2777,8 +2777,9 @@ async function joinRoom(code){
 function heartbeat(){
  if(!pvp)return
  pvp.net.send('ping',{})
+ readyClock();if(pvp.host&&pvp.ready[0]&&!cue)pvp.net.send('waiting',{})
  // Any one of these can get lost in a short drop, so the friend repeats it.
- if(pvp.paired&&!pvp.host&&state==='aim'&&locked&&!cue)pvp.net.send('ready',{})
+ if(pvp.paired&&!pvp.host&&state==='aim'&&locked&&!cue&&!firing)pvp.net.send('ready',{})
  if(pvp.paired&&!pvp.host&&state==='wait'&&pvp.myShot)pvp.net.send('shot',pvp.myShot)
  if(pvp.paired&&!pvp.host&&state==='play'&&players.some(p=>p.spin<=0))pvp.net.send('need',{})
  if(pvp.paired&&Date.now()-pvp.seen>12000)pvpLost('Koneksi dengan lawan terputus.')
@@ -2798,8 +2799,9 @@ function onNet(type,d){
  if(type==='ready'&&pvp.host){
   // Still asking well into the call: the friend never got it, so call again for both.
   if(cue?.t>1.5||state==='wait'&&!pvp.opShot){pvp.net.send('cue',{t:0});pvpCue(0)}
-  else if(!cue&&state!=='wait'){pvp.ready[1]=true;tryCue()}
+  else if(!cue&&!firing&&['ready','aim','end'].includes(state)){pvp.ready[1]=true;rivalReady();tryCue()}
  }
+ if(type==='waiting'&&!pvp.host)rivalReady()
  if(type==='cue'&&!pvp.host){pvpCue(d.t);if(d.why&&d.side!==me)$('hint').textContent='Lawan gagal launch: '+d.why}
  if(type==='miss'&&pvp.host)pvpFault(1-me,d.why)
  if(type==='penalty'&&!pvp.host)applyPenalty(d.side,d.why)
@@ -2839,17 +2841,33 @@ function tryGo(){
  let shots=[];shots[me]=a;shots[1-me]=b;pvp.net.send('go',pvp.lastGo={shots});beginBattle(shots)
 }
 function beginBattle(shots){
- pvp.myShot=pvp.opShot=null;pvp.oppCombo=shots[1-me].combo;pvp.acc=0;pvp.lastEnd=null
+ pvp.myShot=pvp.opShot=pvp.due=null;pvp.ready=[false,false];pvp.oppCombo=shots[1-me].combo;pvp.acc=0;pvp.lastEnd=null
  pvp.faults=[0,0];prepare();start(shots)
 }
 // Both pressed MULAI: the host starts the call on both phones at once.
 function pvpReady(){
- holdCue('MENUNGGU LAWAN');go.textContent=goText()
- if(pvp.host){pvp.ready[0]=true;tryCue()}else pvp.net.send('ready',{})
+ pvp.due=null;pvp.until=Date.now()+readyLimit*1000;holdCue('MENUNGGU LAWAN');go.textContent=goText()
+ if(pvp.host){pvp.ready[0]=true;pvp.net.send('waiting',{});tryCue()}else pvp.net.send('ready',{})
+}
+// Once one player pressed SIAP, the other has readyLimit seconds. Then their launcher
+// locks as it stands and the call starts, so nobody can hold up the room.
+let readyLimit=45
+function rivalReady(){if(!locked&&!['play','count','wait'].includes(state))pvp.due??=Date.now()+readyLimit*1000}
+function readyClock(){
+ if(!pvp?.paired)return
+ let end=locked?!cue&&state==='aim'&&pvp.until:pvp.due;if(!end)return
+ let left=Math.max(0,Math.ceil((end-Date.now())/1000)),text=locked?'MENUNGGU LAWAN'+(left?' '+left:''):'LAWAN SIAP '+left
+ if($('cue').textContent!==text||!$('cue').classList.contains('hold')){if(!locked&&left<=5)sfx.tick(1);holdCue(text)}
+ if(locked||left)return
+ // Close whatever is open, take the round to the launch screen and lock.
+ if($('box').open)state==='end'?$('ok').click():$('box').close()
+ if(M.open)leaveMenu()
+ if(state==='ready')arm()
+ if(state==='aim')lockIn()
 }
 function tryCue(){if(pvp.ready[0]&&pvp.ready[1]&&state==='aim'){pvp.ready=[false,false];pvp.net.send('cue',{t:0});pvpCue(0)}}
 function pvpCue(t){
- pvp.myShot=null;if(pvp.host)pvp.opShot=null
+ pvp.myShot=pvp.due=pvp.until=null;if(pvp.host)pvp.opShot=null
  if(state!=='aim')armRig()
  if(!locked){setLock(true);chooseDrive(launcher)}go.textContent=goText();cue={t,shown:''};$('cue').className=''
 }
