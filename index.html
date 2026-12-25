@@ -62,7 +62,7 @@ footer{padding-top:13px}.label{margin-bottom:10px}#keys{margin-top:16px}.side sm
 #build button,.tile{margin:0;min-width:0;background:#141f3c;border:2px solid #2a3a66;border-radius:4px;padding:8px 3px;color:#eaf5ff;font-size:14px}
 #build button:hover,.tile:hover,.tile.chosen{border-color:#63ecff;background:#103053}
 #build img,.tile img{display:block;width:min(128px,100%);margin:auto;image-rendering:pixelated;filter:drop-shadow(0 4px #040b2388)}
-#build button span{display:block;color:#75e5ff;font:bold 12px ui,Arial,sans-serif;letter-spacing:2px}#build .fused{opacity:.5;cursor:default}#build .fused i{display:grid;place-items:center;height:min(128px,26vw);font:28px head,sans-serif;color:#5d78b0;font-style:normal}#build .fused:hover{border-color:#2a3a66;background:#141f3c}select:disabled{opacity:.55;cursor:not-allowed}.locked #rig,.locked .bank,.locked #drive{opacity:.4}body.aiming #status{top:min(var(--y) + var(--h) - 8px,100cqh - 13px)}
+#build button span{display:block;color:#75e5ff;font:bold 12px ui,Arial,sans-serif;letter-spacing:2px}#build .fused{opacity:.5;cursor:default}#build .fused i{display:grid;place-items:center;height:min(128px,26vw);font:28px head,sans-serif;color:#5d78b0;font-style:normal}#build .fused:hover{border-color:#2a3a66;background:#141f3c}select:disabled{opacity:.55;cursor:not-allowed}.locked #rig,.locked .bank,.locked #drive,.locked #stance{opacity:.4}body.aiming #status{top:min(var(--y) + var(--h) - 8px,100cqh - 13px)}
 @media(orientation:landscape) and (max-height:500px){.aiming #hint{display:none}#go{position:sticky;bottom:4px;z-index:3}}#info label[hidden]{display:none}
 #build button strong{display:block;overflow-wrap:anywhere}
 #build b{font-size:16px}#info .fields label{font-size:12px}
@@ -233,7 +233,7 @@ label.set{display:grid;justify-content:stretch}.set input[type=range]{width:100%
 .cxf[hidden]{display:none}
 /* ---- Clearer controls: one card for your top, quick picks, foldable details ---- */
 :root{color-scheme:dark;scrollbar-color:#41649c #0a1330}
-#keys,#more,#cancel[hidden]{display:none}
+#keys,#more,#stance,#cancel[hidden]{display:none}
 .kind{display:block;font:bold 12px ui,Arial,sans-serif;color:var(--t)}
 #label:before,.cap{display:none}
 #venue,#foe{display:grid;gap:1px;justify-items:start;text-align:left;min-height:48px;min-width:150px;padding:6px 30px 6px 12px;border:2px solid #33476a;border-radius:6px;background:#141f3c;color:#fff;position:relative;font:bold 14px/1.25 ui,Arial,sans-serif}
@@ -251,7 +251,7 @@ footer:has(.live) :is(#venue,#foe,#mod){display:none}
 #choices .pick div{padding:0;text-align:center;font-size:11px;width:100%}
 #choices .pick b{font:bold 12px/1.2 ui,Arial,sans-serif;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live #go{background:#1b2849;color:#fff;border-color:#4a6496;box-shadow:0 4px #030718}.live #go:after{content:'❚❚';font:bold 13px ui,Arial,sans-serif}
-.aiming #more{display:block;border-radius:5px;font:bold 13px ui,Arial,sans-serif;padding:7px 12px;color:#9fe9ff;border-color:#33638a}
+.aiming #more,.aiming #stance:not([hidden]){display:block;border-radius:5px;font:bold 13px ui,Arial,sans-serif;padding:7px 12px;color:#9fe9ff;border-color:#33638a}
 .simple #rig{display:none}
 .bank.best{border-color:#7fae2e}.bank.best b:after{content:' ★';color:#c5f04a;font:bold 13px ui,Arial,sans-serif}
 .bank.best[aria-pressed=true]{border-color:#44f5ff}
@@ -296,7 +296,7 @@ footer:has(.live) :is(#venue,#foe,#mod){display:none}
  #choices #mod{grid-column:1/-1;height:70px}#mod img{width:56px}#choices:not(.aim):not(.live) #go{grid-column:1/-1}
  #choices .pick{height:74px}#choices .pick img{width:38px}#choices .pick b{font-size:11px}
  #label #venue,#label #foe{flex:1 1 0;min-width:0;min-height:44px;padding:4px 24px 4px 10px;margin:0;font-size:13px;white-space:normal}
- .aiming #more{min-height:44px;flex:none}
+ .aiming #more,.aiming #stance{min-height:44px;flex:none}
  #box[open]{padding:14px;width:min(560px,96%)}#info .pts{grid-template-columns:1fr 1fr}
 }
 @media(orientation:landscape) and (max-height:500px){#choices #mod{height:58px}#mod img{width:44px}#mod em{font-size:0;gap:0}#choices .pick{height:58px}#choices .pick img{width:30px}#choices .pick b{display:none}#tomenu{padding:0 8px;font-size:13px}}
@@ -310,6 +310,7 @@ footer:has(.live) :is(#venue,#foe,#mod){display:none}
 .bank.best:after{top:-11px;right:0;width:18px;height:18px;border-radius:9px;background:#0b1430;border:1px solid #7fae2e;font-size:11px;line-height:16px;text-align:center}
 #choices .pick.active:after{display:none}
 @media(min-width:761px) and (max-width:1000px){#mod em{font-size:0;gap:0}#mod b{font-size:15px}}
+@media(max-width:359px),(orientation:landscape) and (max-height:500px){.aiming #label button{padding:0 8px!important}#stance{font-size:0!important}#stance b{font-size:13px}body.aiming #label{flex-wrap:wrap;gap:6px}}
 @media(max-width:359px){body.aiming #label{flex-wrap:wrap;gap:6px}body.aiming #hint{order:1;flex:1 1 100%}}
 @media(max-height:500px){#build img{width:60px!important}#build .assembly{margin-bottom:6px}#meters{margin:6px 0}}
 #go:after{content:'';display:inline-block;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat;}
@@ -368,7 +369,7 @@ body.aiming #status{top:min(var(--y) + var(--h) - 8px,100cqh - 17px)}
 <header><div class=row><h1><button id=home aria-label="BeyPlay, buka menu"><img id=logo alt="BeyPlay" width=696 height=136 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='696' height='136' viewBox='0 0 696 136'%3E%3Cg transform='translate(89 68)'%3E%3Cpath d='M88 -66L33.9 -56L13.1 -30.8L16.2 -29.3L19.2 -27.4L22 -25.3L24.5 -22.8L26.8 -20.2Z' fill='%23ff8a28'/%3E%3Cpath d='M88 -66L26.8 -20.2L28.6 -17.5L30.2 -14.6L31.4 -11.6L32.4 -8.4L33.1 -5.2Z' fill='%23dd480f'/%3E%3Cpath d='M-60 -66L-10.1 -56L0 -33.5L-4.8 -33.2L-9.5 -32.1L-13.9 -30.5L-18.1 -28.2L-22 -25.3Z' fill='%2335cdfa'/%3E%3Cpath d='M-60 -66L-22 -25.3L-25.3 -22L-28.1 -18.2L-30.4 -14.2L-32 -9.8L-33.1 -5.2Z' fill='%230f86c8'/%3E%3Cpath d='M-88 66L-33.9 56L-13.1 30.8L-16.2 29.3L-19.2 27.4L-22 25.3L-24.5 22.8L-26.8 20.2Z' fill='%230f86c8'/%3E%3Cpath d='M-88 66L-26.8 20.2L-28.6 17.5L-30.2 14.6L-31.4 11.6L-32.4 8.4L-33.1 5.2Z' fill='%2335cdfa'/%3E%3Cpath d='M60 66L10.1 56L0 33.5L4.8 33.2L9.5 32.1L13.9 30.5L18.1 28.2L22 25.3Z' fill='%23dd480f'/%3E%3Cpath d='M60 66L22 25.3L25.3 22L28.1 18.2L30.4 14.2L32 9.8L33.1 5.2Z' fill='%23ff8a28'/%3E%3Cpath d='M-4.9 -28.1L-0.7 -28.5L3.6 -28.3L7.9 -27.4L11.9 -25.9L15.7 -23.8L19.1 -21.2L22 -18.1L24.5 -14.5L26.4 -10.7L27.7 -6.6L28.4 -2.3L28.4 2L14.3 -2.5L14.7 -4.3L14.9 -6.3L14.8 -8.5L14.4 -10.8L13.6 -13.2L12.4 -15.6L10.7 -17.9L8.6 -20.2L6.1 -22.4L3 -24.3L-0.7 -26L-4.9 -28.1ZM26.8 9.7L25 13.7L22.7 17.3L19.8 20.5L16.5 23.3L12.8 25.5L8.8 27.1L4.6 28.1L0.3 28.5L-4 28.2L-8.2 27.3L-12.2 25.8L-15.9 23.6L-5 13.6L-3.6 14.9L-2 16.1L0 17.1L2.2 17.8L4.6 18.3L7.3 18.5L10.2 18.3L13.2 17.6L16.4 16.4L19.6 14.7L22.9 12.5L26.8 9.7ZM-21.8 18.3L-24.3 14.8L-26.3 11L-27.7 6.9L-28.4 2.6L-28.5 -1.7L-27.9 -5.9L-26.7 -10.1L-24.8 -14L-22.5 -17.5L-19.6 -20.7L-16.2 -23.4L-12.5 -25.6L-9.3 -11.1L-11.1 -10.6L-12.9 -9.7L-14.8 -8.6L-16.5 -7L-18.2 -5.2L-19.7 -2.9L-20.9 -0.3L-21.9 2.6L-22.4 6L-22.5 9.6L-22.2 13.6L-21.8 18.3ZM9.5 0L9.2 -2.5L8.2 -4.7L6.7 -6.7L4.8 -8.2L2.5 -9.2L0 -9.5L-2.5 -9.2L-4.7 -8.2L-6.7 -6.7L-8.2 -4.7L-9.2 -2.5L-9.5 0L-9.2 2.5L-8.2 4.8L-6.7 6.7L-4.8 8.2L-2.5 9.2L0 9.5L2.5 9.2L4.8 8.2L6.7 6.7L8.2 4.8L9.2 2.5Z' fill='%23fff'/%3E%3C/g%3E%3Cg transform='translate(163 18)'%3E%3Cpath d='M260.7 12L291 34L251.4 56Z' fill='%23ff8a28'/%3E%3Cpath d='M21.3 0L75.3 0L85.5 13L80 39L68.8 49L75.7 59L69.8 87L54 100L0 100ZM42.6 22L58.6 22L55 39L39 39ZM34.5 60L50.5 60L46.7 78L30.7 78ZM95.3 0L157.3 0L147.6 22L116.6 22L113 39L143 39L133.5 60L108.5 60L104.7 78L138.7 78L129 100L74 100ZM163.3 0L191.3 0L192.3 35L208.3 0L236.3 0L200.1 62L192 100L166 100L174.1 62ZM242.3 0L299.3 0L309.5 13L300.8 54L285 67L254 67L247 100L221 100ZM261.9 16L287 34L254.2 52ZM319.3 0L345.3 0L328.7 78L359.7 78L350 100L298 100ZM400.3 0L433.3 0L435 100L407 100L407.6 83L390.6 83L384 100L356 100ZM411 27L409.6 62L397.6 62ZM441.3 0L469.3 0L470.3 35L486.3 0L533.3 0L477.7 64L470 100L444 100L452.1 62Z' fill='%23fff' fill-rule='evenodd'/%3E%3C/g%3E%3C/svg%3E"></button></h1><button id=sound aria-label="Suara"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M2 9H6L12 4V20L6 15H2Z"/><path id=wave d="M15 8Q19 12 15 16M18 5Q25 12 18 19" fill="none" stroke="white" stroke-width="2"/></svg></button><button id=help aria-label="Cara Main"><u class=ic aria-hidden=true style="--i:var(--i-help)"></u><span>Cara Main</span></button><button id=tomenu><u class=ic aria-hidden=true style="--i:var(--i-menu)"></u> Menu</button></div></header>
 <main><canvas id=arena width=640 height=320></canvas>
 <div class="row hud"><div class=side><span>P1</span> <b id=pname></b><div class=meter><div id=hp></div></div><small id=ps></small><div class=energy><u class=ic aria-hidden=true style="--i:var(--i-bolt)"></u><i><em id=xp></em></i></div></div><div class=score><small id=round>RONDE 1</small><div id=score>0 - 0</div></div><div class=side><b id=cname></b> <span>COM</span><div class=meter><div id=hc></div></div><small id=cs></small><div class=energy><u class=ic aria-hidden=true style="--i:var(--i-bolt)"></u><i><em id=xc></em></i></div></div></div><div id=status></div><div id=cue aria-live=assertive></div></main>
-<footer><div class="row label" id=label><button id=venue></button><button id=foe></button><button id=study>Lab Fisika</button><span id=drive><button id=rack><u class=ic aria-hidden=true style="--i:var(--i-winder)"></u> Winder</button><button id=spool><u class=ic aria-hidden=true style="--i:var(--i-string)"></u> String</button></span><small id=hint></small><button id=more>Atur detail</button></div><section id="rig" class="row" hidden>
+<footer><div class="row label" id=label><button id=venue></button><button id=foe></button><button id=study>Lab Fisika</button><span id=drive><button id=rack><u class=ic aria-hidden=true style="--i:var(--i-winder)"></u> Winder</button><button id=spool><u class=ic aria-hidden=true style="--i:var(--i-string)"></u> String</button></span><button id=stance title="Ganti mode" hidden></button><small id=hint></small><button id=more>Atur detail</button></div><section id="rig" class="row" hidden>
 <label>Posisi<select id="spot"><option>Tengah</option><option>Belakang</option><option>Depan</option><option>Tepi kiri</option><option>Dekat pusat</option><option>Manual</option></select></label>
 <label>Miring <output id="pitchVal"></output><input type="range" min="0" max="40" id="pitch" value="12"></label>
 <label>Menukik <output id="diveVal"></output><input type="range" min="-25" max="35" id="dive" value="0"></label>
@@ -389,7 +390,7 @@ const types=[
 ['AEGIS','Defense','#56ffbc','#00b784','#065052',6,'Sulit terpental saat dihantam.'],
 ['ORBIT','Stamina','#d1a1ff','#904aff','#49208d',8,'Putaran bertahan lebih lama.'],
 ['FLARE','Balance','#ff7752','#fa2748','#951539',4,'Serangan dan pertahanan seimbang.']];
-const [blades,tips,rats]=[[["DranSword","BX","Attack",false,34.8,3],["HellsScythe","BX","Balance",false,33.1,4],["WizardArrow","BX","Stamina",false,32,2],["KnightShield","BX","Defense",false,32.3,6],["KnightLance","BX","Defense",false,32.9,3],["SharkEdge","BX","Attack",false,34.55,2],["LeonClaw","BX","Balance",false,31.37,5],["ViperTail","BX","Stamina",false,34.43,6],["RhinoHorn","BX","Defense",false,32.93,4],["DranDagger","BX","Attack",false,35.2,6],["HellsChain","BX","Balance",false,33.2,5],["PhoenixWing","BX","Attack",false,38.53,3],["WyvernGale","BX","Stamina",false,32,4],["UnicornSting","BX","Balance",false,33.48,2],["SphinxCowl","BX","Defense",false,32.6,9],["TyrannoBeat","BX","Attack",false,37,8],["Weiss Tiger","BX","Balance",false,34.67,3],["Cobalt Dragoon","BX","Attack",true,37.8,4],["Black Shell","BX","Defense",false,32.55,8],["WhaleWave","BX","Balance",false,38,5],["BearScratch","BX","Defense",false,29.9,4],["Shelter Drake","BX","Balance",false,32.46,2],["TriceraPress","BX","Defense",false,36.6,5],["SamuraiCalibur","BX","Balance",false,35.93,4],["Cobalt Drake","BX","Attack",false,37.7,4],["GoatTackle","BX","Balance",false,31.6,8],["DranStrike","BX","Attack",false,41.25,6],["DranSword 2.0","BX","Attack",false,37.42,3],["PhoenixFeather","BX","Attack",false,33.45,3],["ShinobiKnife","BX","Defense",false,31,4],["SamuraiSteel","BX","Balance",false,31.5,5],["PteraSwing","BX","Stamina",false,34.53,6],["MammothTusk","BX","Balance",false,32.56,4],["CrocoCrunch","BX","Attack",false,33.8,2],["TyrannoRoar","BX","Attack",false,36.08,3],["SharkGill","BX","Stamina",false,29.98,2],["DranBuster","UX","Attack",false,36.54,1],["HellsHammer","UX","Balance",false,33.2,3],["WizardRod","UX","Stamina",false,35.37,5],["ShinobiShadow","UX","Defense",false,28.4,3],["LeonCrest","UX","Defense",false,34.69,7],["PhoenixRudder","UX","Stamina",false,34.7,6],["Silver Wolf","UX","Stamina",false,36.98,3],["SamuraiSaber","UX","Attack",false,36.39,4],["KnightMail","UX","Defense",false,36.74,6],["Impact Drake","UX","Attack",false,39.03,4],["GhostCircle","UX","Stamina",false,26.67,0],["GolemRock","UX","Defense",false,33.99,6],["ScorpioSpear","UX","Balance",false,39.67,6],["SharkScale","UX","Attack",false,37.69,2],["ClockMirage","UX","Stamina",false,37.75,60],["Meteor Dragoon","UX","Attack",true,39.12,3],["MummyCurse","UX","Defense",false,37.52,4],["OrochiCluster","UX","Attack",false,36.62,6],["Aero Pegasus","UX","Attack",false,38.2,3],["WyvernHover","UX","Defense",false,35.2,2],["Glory Valkyrie","UX","Attack",false,43.24,3],["Bullet Griffon","UX","Balance",false,60.68,4],["Vanish Lucifer","UX","Defense",false,37,5],["Luster Dragoon","BX","Attack",true,36,4],["Sieg Superion","BX","Balance",false,36,4],["Bison Valor","BX","Defense",false,36,4],["Dragoon Storm","BX","Attack",true,25.05,4],["Xeno Xcalibur","BX","Attack",false,30.94,3],["Rock Leone","BX","Defense",false,29.81,6],["Storm Spriggan","BX","Balance",false,35,4],["Storm Pegasus","BX","Attack",false,30.64,3],["Dran Brave","CX","Attack",false,36,3],["Wizard Arc","CX","Stamina",false,36,5],["Perseus Dark","CX","Defense",false,36,6],["Pegasus Blast","CX","Attack",false,37,3],["Sol Eclipse","CX","Balance",false,36,4],["Wolf Hunt","CX","Stamina",false,36,4],["Phoenix Flare","CX","Defense",false,37,4],["Bahamut Blitz","CX","Attack",false,37,3],["Knight Fortress","CX","Defense",false,37,6],["Ragna Rage","CX","Stamina",false,36,5],["Unicorn Delta","CX","Balance",false,36,3],["Brachio Whip","CX","Stamina",false,36,4],["Croco Tread","CX","Defense",false,36,4],["Phoenix Force","CX","Balance",false,42,4],["Hells Reaper","CX","Balance",false,36,4],["Fox Brush","CX","Attack",false,36,3],["Cerberus Flame","CX","Stamina",false,36,4],["Emperor Might","CX","Balance",false,40,4]],[["A","Accel","Attack",16,94,122],["B","Ball","Stamina",12,78,124],["BS","Bound Spike","Defense",12,76,123],["C","Cyclone","Attack",12,94,123],["D","Dot","Defense",12,76,123],["DB","Disk Ball","Stamina",12,77,146],["DS","Disk Spike","Defense",0,0,0],["E","Elevate","Balance",12,76,118],["F","Flat","Attack",12,94,123],["FB","Free Ball","Stamina",12,76,123],["FF","Free Flat","Attack",0,0,0],["G","Glide","Stamina",16,76,124],["GB","Glide Ball","Stamina",0,0,123],["GF","Glide Flat","Attack",0,0,123],["GN","Gear Needle","Defense",0,0,120],["GP","Glide Point","Balance",0,0,124],["GR","Glide Rush","Attack",0,0,123],["GU","Glide Unite","Balance",0,0,0],["H","Hexa","Balance",16,94,122],["HN","High Needle","Defense",0,0,133],["HT","High Taper","Balance",0,0,133],["I","Ignition","Attack",16,94,100],["J","Jolt","Attack",16,94,122],["K","Kick","Balance",12,94,125],["L","Level","Attack",16,94,125],["LC","Low Cyclone","Attack",0,0,0],["LF","Low Flat","Attack",0,0,113],["LO","Low Orb","Stamina",12,77,112],["LP","Low Point","Balance",12,94,114],["LR","Low Rush","Attack",10,95,113],["M","Merge","Balance",18,94,154],["MN","Metal Needle","Defense",12,77,124],["MO","Metal Orb","Stamina",0,0,0],["MT","Metal Taper","Balance",12,94,123],["N","Needle","Defense",12,78,123],["Nr","Narrow","Stamina",10,0,0],["O","Orb","Stamina",12,78,123],["Op","Operate","Balance",14,0,85],["P","Point","Balance",12,94,124],["Q","Quake","Attack",12,94,123],["R","Rush","Attack",10,94,123],["RA","Rubber Accel","Attack",16,95,123],["S","Spike","Defense",12,77,123],["T","Taper","Balance",12,94,123],["TK","Taper Kick","Balance",0,0,112],["TP","Taper Point","Balance",12,94,115],["Tr","Turbo","Attack",16,0,90],["U","Unite","Balance",12,94,123],["UF","Under Flat","Attack",0,0,102],["UN","Under Needle","Defense",12,77,102],["V","Vortex","Attack",12,95,123],["W","Wedge","Defense",10,78,127],["WB","Wall Ball","Stamina",16,76,130],["WW","Wall Wedge","Defense",16,78,132],["Y","Yielding","Stamina",20,78,150],["Z","Zap","Balance",16,94,115]],[["0-60","Defense"],["0-70","Defense"],["0-80","Defense"],["1-50","Attack"],["1-60","Attack"],["1-70","Attack"],["1-80","Attack"],["2-60","Balance"],["2-70","Balance"],["2-80","Balance"],["3-60","Attack"],["3-70","Attack"],["3-80","Attack"],["3-85","Attack"],["4-50","Defense"],["4-55","Defense"],["4-60","Defense"],["4-70","Defense"],["4-80","Defense"],["5-50","Defense"],["5-60","Defense"],["5-70","Defense"],["5-80","Defense"],["6-60","Attack"],["6-70","Attack"],["6-80","Attack"],["7-55","Defense"],["7-60","Defense"],["7-70","Defense"],["7-80","Defense"],["8-70","Balance"],["8-80","Balance"],["9-60","Attack"],["9-65","Attack"],["9-70","Attack"],["9-80","Attack"],["M-65","Stamina"],["M-85","Stamina"],["I-60","Integrated"]]];
+const [blades,tips,rats]=[[["DranSword","BX","Attack",false,34.8,3],["HellsScythe","BX","Balance",false,33.1,4],["WizardArrow","BX","Stamina",false,32,2],["KnightShield","BX","Defense",false,32.3,6],["KnightLance","BX","Defense",false,32.9,3],["SharkEdge","BX","Attack",false,34.55,2],["LeonClaw","BX","Balance",false,31.37,5],["ViperTail","BX","Stamina",false,34.43,6],["RhinoHorn","BX","Defense",false,32.93,4],["DranDagger","BX","Attack",false,35.2,6],["HellsChain","BX","Balance",false,33.2,5],["PhoenixWing","BX","Attack",false,38.53,3],["WyvernGale","BX","Stamina",false,32,4],["UnicornSting","BX","Balance",false,33.48,2],["SphinxCowl","BX","Defense",false,32.6,9],["TyrannoBeat","BX","Attack",false,37,8],["Weiss Tiger","BX","Balance",false,34.67,3],["Cobalt Dragoon","BX","Attack",true,37.8,4],["Black Shell","BX","Defense",false,32.55,8],["WhaleWave","BX","Balance",false,38,5],["BearScratch","BX","Defense",false,29.9,4],["Shelter Drake","BX","Balance",false,32.46,2],["TriceraPress","BX","Defense",false,36.6,5],["SamuraiCalibur","BX","Balance",false,35.93,4],["Cobalt Drake","BX","Attack",false,37.7,4],["GoatTackle","BX","Balance",false,31.6,8],["DranStrike","BX","Attack",false,41.25,6],["DranSword 2.0","BX","Attack",false,37.42,3],["PhoenixFeather","BX","Attack",false,33.45,3],["ShinobiKnife","BX","Defense",false,31,4],["SamuraiSteel","BX","Balance",false,31.5,5],["PteraSwing","BX","Stamina",false,34.53,6],["MammothTusk","BX","Balance",false,32.56,4],["CrocoCrunch","BX","Attack",false,33.8,2],["TyrannoRoar","BX","Attack",false,36.08,3],["SharkGill","BX","Stamina",false,29.98,2],["DranBuster","UX","Attack",false,36.54,1],["HellsHammer","UX","Balance",false,33.2,3],["WizardRod","UX","Stamina",false,35.37,5],["ShinobiShadow","UX","Defense",false,28.4,3],["LeonCrest","UX","Defense",false,34.69,7],["PhoenixRudder","UX","Stamina",false,34.7,6],["Silver Wolf","UX","Stamina",false,36.98,3],["SamuraiSaber","UX","Attack",false,36.39,4],["KnightMail","UX","Defense",false,36.74,6],["Impact Drake","UX","Attack",false,39.03,4],["GhostCircle","UX","Stamina",false,26.67,0],["GolemRock","UX","Defense",false,33.99,6],["ScorpioSpear","UX","Balance",false,39.67,6],["SharkScale","UX","Attack",false,37.69,2],["ClockMirage","UX","Stamina",false,37.75,60],["Meteor Dragoon","UX","Attack",true,39.12,3],["MummyCurse","UX","Defense",false,37.52,4],["OrochiCluster","UX","Attack",false,36.62,6],["Aero Pegasus","UX","Attack",false,38.2,3],["WyvernHover","UX","Defense",false,35.2,2],["Glory Valkyrie","UX","Attack",false,43.24,3],["Bullet Griffon","UX","Balance",false,60.68,4],["Vanish Lucifer","UX","Defense",false,37,5],["Luster Dragoon","BX","Attack",true,42.9,4],["Sieg Superion","BX","Balance",false,40,4],["Bison Valor","BX","Defense",false,41,4],["Dragoon Storm","BX","Attack",true,25.05,4],["Xeno Xcalibur","BX","Attack",false,30.94,3],["Rock Leone","BX","Defense",false,29.81,6],["Storm Spriggan","BX","Balance",false,31.1,4],["Storm Pegasus","BX","Attack",false,30.64,3],["Dran Brave","CX","Attack",false,36,3],["Wizard Arc","CX","Stamina",false,36,5],["Perseus Dark","CX","Defense",false,36,6],["Pegasus Blast","CX","Attack",false,37,3],["Sol Eclipse","CX","Balance",false,36,4],["Wolf Hunt","CX","Stamina",false,36,4],["Phoenix Flare","CX","Defense",false,37,4],["Bahamut Blitz","CX","Attack",false,37,3],["Knight Fortress","CX","Defense",false,37,6],["Ragna Rage","CX","Stamina",false,36,5],["Unicorn Delta","CX","Balance",false,36,3],["Brachio Whip","CX","Stamina",false,36,4],["Croco Tread","CX","Defense",false,36,4],["Phoenix Force","CX","Balance",false,42,4],["Hells Reaper","CX","Balance",false,36,4],["Fox Brush","CX","Attack",false,36,3],["Cerberus Flame","CX","Stamina",false,36,4],["Emperor Might","CX","Balance",false,40,4],["Hells Nether","UX","Balance",false,42.4,5],["Crimson Garuda","BX","Balance",false,35.1,4],["Heavens Ring","BX","Defense",false,37.2,12],["Horus Shatter","BX","Stamina",false,33,3],["Cyclops Eye","BX","Stamina",false,34,2],["Tricera Spiky","BX","Defense",false,29.9,6],["WizardArrow 2.0","BX","Stamina",false,36.5,2],["KnightShield 2.0","BX","Defense",false,36.4,6],["HellsScythe 2.0","BX","Balance",false,36.5,4],["L-Drago Upper","BX","Attack",true,33.8,3],["L-Drago Rapid","BX","Attack",true,33.3,9],["Driger Slash","BX","Balance",false,28.6,2],["Dranzer Spiral","BX","Balance",false,27.8,2],["Draciel Shield","BX","Defense",false,28.2,8],["Victory Valkyrie","BX","Attack",false,33.4,3],["Valkyrie Volt","CX","Attack",false,42,3],["Leon Fang","CX","Attack",false,38,4],["Hornet Fort","CX","Balance",false,35,6],["Kraken Wriggle","CX","Stamina",false,36,3],["Bucks Antlers","CX","Defense",false,36,8],["Kong Yell","BX","Defense",false,31.1,3],["Medusa Stun","BX","Defense",false,27.4,9],["Bat Gust","BX","Balance",false,36.2,8],["Jaguar Clutch","UX","Defense",false,39.4,12],["Viking Hack","BX","Balance",false,32.7,4],["Crab Clamp","BX","Stamina",false,27.6,4],["Aegis Rampart","UX","Defense",false,32.7,9],["Shinobi Shuriken","UX","Balance",false,37.4,4]],[["A","Accel","Attack",16,94,122],["B","Ball","Stamina",12,78,124],["BS","Bound Spike","Defense",12,76,123],["C","Cyclone","Attack",12,94,123],["D","Dot","Defense",12,76,123],["DB","Disk Ball","Stamina",12,77,146],["DS","Disk Spike","Defense",0,0,0],["E","Elevate","Balance",12,76,118],["F","Flat","Attack",12,94,123],["FB","Free Ball","Stamina",12,76,123],["FF","Free Flat","Attack",0,0,0],["G","Glide","Stamina",16,76,124],["GB","Gear Ball","Stamina",0,0,123],["GF","Gear Flat","Attack",0,0,123],["GN","Gear Needle","Defense",0,0,120],["GP","Gear Point","Balance",0,0,124],["GR","Gear Rush","Attack",0,0,123],["GU","Gear Unite","Balance",0,0,0],["H","Hexa","Balance",16,94,122],["HN","High Needle","Defense",0,0,133],["HT","High Taper","Balance",0,0,133],["I","Ignition","Attack",16,94,100],["J","Jolt","Attack",16,94,122],["K","Kick","Balance",12,94,125],["L","Level","Attack",16,94,125],["LC","Low Cyclone","Attack",0,0,0],["LF","Low Flat","Attack",0,0,113],["LO","Low Orb","Stamina",12,77,112],["LP","Low Point","Balance",12,94,114],["LR","Low Rush","Attack",10,95,113],["M","Merge","Balance",18,94,154],["MN","Metal Needle","Defense",12,77,124],["MO","Metal Orb","Stamina",0,0,0],["MT","Metal Taper","Balance",12,94,123],["N","Needle","Defense",12,78,123],["Nr","Narrow","Stamina",10,0,0],["O","Orb","Stamina",12,78,123],["Op","Operate","Balance",14,0,85],["P","Point","Balance",12,94,124],["Q","Quake","Attack",12,94,123],["R","Rush","Attack",10,94,123],["RA","Rubber Accel","Attack",16,95,123],["S","Spike","Defense",12,77,123],["T","Taper","Balance",12,94,123],["TK","Trans Kick","Balance",0,0,112],["TP","Trans Point","Balance",12,94,115],["Tr","Turbo","Attack",16,0,90],["U","Unite","Balance",12,94,123],["UF","Under Flat","Attack",0,0,102],["UN","Under Needle","Defense",12,77,102],["V","Vortex","Attack",12,95,123],["W","Wedge","Defense",10,78,127],["WB","Wall Ball","Stamina",16,76,130],["WW","Wall Wedge","Defense",16,78,132],["Y","Yielding","Stamina",20,78,150],["Z","Zap","Balance",16,94,115]],[["0-60","Defense"],["0-70","Defense"],["0-80","Defense"],["1-50","Attack"],["1-60","Attack"],["1-70","Attack"],["1-80","Attack"],["2-60","Balance"],["2-70","Balance"],["2-80","Balance"],["3-60","Attack"],["3-70","Attack"],["3-80","Attack"],["3-85","Attack"],["4-50","Defense"],["4-55","Defense"],["4-60","Defense"],["4-70","Defense"],["4-80","Defense"],["5-50","Defense"],["5-60","Defense"],["5-70","Defense"],["5-80","Defense"],["6-60","Attack"],["6-70","Attack"],["6-80","Attack"],["7-55","Defense"],["7-60","Defense"],["7-70","Defense"],["7-80","Defense"],["8-70","Balance"],["8-80","Balance"],["9-60","Attack"],["9-65","Attack"],["9-70","Attack"],["9-80","Attack"],["M-65","Stamina"],["M-85","Stamina"],["I-60","Integrated"]]];
 
 const classes=types.map(t=>t[1])
 blades.unshift(...types.map((v,i)=>[v[0],'SR',v[1],false,35,v[5]]))
@@ -398,6 +399,8 @@ for(let i=4;i<blades.length;i++){
  types.push([name,kind,...[72,49,24].map(l=>'hsl('+h+' 89% '+l+'%)'),n===0?12:Math.min(n,12)])
 }
 const slots=[4,7,6,5]
+// Blade pickers list one line after the other; `item` writes the option of one Blade.
+const byLine=item=>[['BX','Basic Line'],['UX','Unique Line'],['CX','Custom Line'],['SR','Latihan']].map(([l,name])=>'<optgroup label="'+name+'">'+blades.map((b,i)=>b[1]===l?item(b,i):'').join('')+'</optgroup>').join('')
 const kindColor={Attack:'#58b4ff',Defense:'#4fdc93',Stamina:'#ffc043',Balance:'#ff7d8c'}
 const kindTag=k=>'<span class=kind style="--t:'+(kindColor[k]||'#b9c8e6')+'">'+(kindColor[k]?ic(k.toLowerCase())+' ':'')+k+'</span>'
 const role=id=>classes.indexOf(blades[id][2])
@@ -500,10 +503,38 @@ b4b8ba c02028 c02028
 9aa0a8 dcd8ee dcd8ee
 aab0b2 e83c20 e83c20
 35323a e8b41c e8b41c
+b2b6ba f0561c e8481a N 1a1210 ffb43a skull
+b4b7bb 9c1a22 8e1c24 R 201418 ff8a2a eagle
+b8bbc0 d4e022 c8d61e L 14123c f4f2ff wing
+b6b9bc 12a07c a8acb0 P 141a24 f0c838 mask
+1f9a34 1f9a34 23a83a N 0e1418 f0c838 eye
+aab2b4 1f7a3a 58c43a P 10241a 7fd84a rhino
+b6b9bd e8d418 e6cf1c P 1c1a26 ffc21a bolt
+b2b6ba 128a48 2ab552 P 12261a e7efe9 helm
+b8bbbf c81a22 d42028 P 2a1014 ff8a3a skull
+c4c8cc d3d6d9 aeb3b9 N 1c3058 ff9ab8 wyrm
+c4c8cc d3d6d9 aeb3b9 N 1c3058 ff9ab8 wyrm
+a5a39d a5a39d 2aa0e0 N e8d820 3a5a8a mask
+c8ccd0 1c3f9a 2f9a3a N e8cf22 e02a2a fire
+d0d3d6 1a7a34 e0902a N e8cf22 4a4a5a neck
+aeb6c2 3f6fe4 7a98d8 N 8a96b8 f0383c bolt
+8c9096 a01420 a01420
+b8bcc0 2a2c34 2a2c34
+e2d60e e8e6f0 e8e6f0
+1467b8 1a3f9a 1a3f9a
+d83218 2a1c8a 2a1c8a
+c2c6c8 149a3a d84a28 P 1c2a30 3a8a90 ape
+a6acb0 c8a820 b89a1c H:3ccf4a 241428 7ad83a tentacle
+a8adb2 5a2f98 4a3a78 P e8cf20 4a2a8a wing
+b0b3b6 c9a21a b08f14 W:d8b41c 101a2c f0b82a lion 3a4fb0
+b0b4b8 2a9ae0 1f7ac8 W:1a4a9a 1c2030 f4f4f4 horns
+a4a8ac e83a30 f04a3a P 2a0c0c ff8a2a tentacle
+b0b3b6 c8a818 a88c10 G:d8b41c 14203a e8c860 shield 128a72
+a6aaae 12a090 0e8a7c H:18b0a0 1c1426 a04ad0 mask f0483a
 `.trim().split('\n').map(v=>v.split(' '))
 // Outer edges as corners: angle in 1/90 turns, then radius from 40 in quarter pixels.
 const corners='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&()*+,-./:;<=>?@[]^_{|}~'
-const edges='1%8YaWh$k#m#n.s*t*wPBRCND*E?L/Q-R:XR&x*++:<=[(]{^^~- 1.6&bUe,g!i/m:o:u:v;x$y.B=C&E<J;N/Q:S/UPXZZS$)*?:^;]=!@/]/^%_< 5,c.g;h&kZm.n.r!s^y[B=F;J.P*S$U-W.Z:#R(.).-&.^>[@>{;~. 2=3;a,d-j=k-m=o/p@w>z>B;E?G@I=K%N:O)Q.S,V#WU!/$=%-(?*/+^/>;+=@[_{? 1<4>5:6Y8Xa?e@j@l%m&n;o<s?v[y[CZD>I=N-PRT%Y-$/*(+].^;^=[?$^!_-~: 0-1>2>3*8ObYfZi=k?t-w>x>B+F#HYIxJpL=M|N?TPVYZY#?%<&@)%:&>.[,{+~+ 3P5&c&f-g#i.j+lUn/u=x_y;z_D#E/K,L>O;Q!R&VHXS%-&));+!-(;O<!=#].{.}$~. 0:6YaReNhNjzm:n:v?z;F.I;L?N%Q,WXYWZ.$.*>.[;^<[=+@@]>|X~Q 1-4S5u8Sb!e$iNm;o:sStzuJw:x?B;EYH=K=O$PLS>X<#!%;&<*>-*.Q:^?[^Z~; 5X6U7+9/b-d%k,r,yYB-C^E]F<MBNYO;TYVV$O(x)-*.-Y>E?@]/_/}, 1=3=6:8,e#hNj)k/m<o=r;t-v$x*z$B^G^I>L&O.Q:S&U-X,!)*@-)/?;[>?[-{+~Z 3X5N6Z7ZboexhQm.pPq&t[v&y+zXA.B.DQIMLFM?Q<T;V;#+%W&:;_??]!^;}/ 1<4,8M9)a*e)j=m>p-s+u)B:E=H@J?N;Q;W;Y:#:&?)<+^/^?[[-^Z_={?}? 3.7-a)b!cveof*j*k<o*p?s)u@y?A;E;G#I;K.ORP$Q#UTVrXoY&%,+?;?@^^[|; 2X4:8,aPe,jOl-n-rRs.v,xYz=C?E/GXI/R<T,YKZ)$&*#+?.,:T=^{<~- 0$1:6%8?b.d#f^h[p.u:w.A$F#G*H%J:NTQ)SYWMX#Y!(:+,/,<-@%^J_M{F|& 0;1;3>6?8>9)b#e;f]i@n/syuGv*x>B/HJI<M-S?XSZ[!=#{)-/L:-?;]@|L~T 0@1U3Q8[a(bGg,k@m@pVt^w&yKC,G>K^LNP+T#UNZ(%;)]*C+I,w/X<#=R[({> 1?7Xa<c;eWl[n[uWw;y<BXH^K^P#QTR(U;V:!U$/&^)^+/-U<:=;@([T^#}[ 5-7+dPg=i<kXn!o!rUuKw+x*AUG,I)KXNDPWRZUVY]#<(E+!,&/!<_?/_K}) 3.6T7Da+d<f<iWm;q(sStBw$y/B/C.GYI<M/P!QOROT^U:X=$Z&<+-.%/S<^]<_Z~; 0-1<6?a?d>g=i;o;p%v-A?C?GZJGK>L@P^T[W>Z/%*&=)=+*.-:<;>?^]?{%~L 3]8<c)e<h)i=l>p>q>r&w;y(z;E]I@K#N+QWS[V^Z=$!(@*,+X-?/::^>>?;[X{+~> 0>2=3-4&7)8)b*f:j[m>p;t,w,y,A)B:D:I@K;SXXXY{%?&[*=;T=#?$@:]<{?|? 0;1:5%8JbOg&n;o:r/s-xMyRAJB-C?J=N+OZUBVGX*Y@Z?)>--=L>R?;@_]? 3;5/7Ve[g^mVn(q<r<tWz]A?D?H!IUJ(M;O/SVU/X^!>%Y+<-//):U=,@^^?|Y 6&7:d^e?jSnKozp!q,sYzvABB!G)I%PBSwTJWC#9(e)%/%<U^O_L{Y|)~! 1%8YaWh$k#m#n.s*t*wPBRCND*E?L/Q-R:XR&x*++:<=[(]{^^~- 1W5MexgNhVl!p,s)t!u<v=A!KHL-R*U,X#Y:Z?&*+N-X/^><[/|%}) 1+2*6DaVe#fYhHjHm*n,p&sMtBxXBYCYFOGPI+L,PQU@X^Z@$#(,+-,&<<?:[+{T~, 4?6^8/a@dWg+m/p;s.vTy)z*H=I&K;NTP(S,T%W;Z?!,$](X+/:);?>^?/@^_Z}/ 1;2.4X7>8^a?gXh?i[n,t&x%yPB;C>H#KVL>N;R.V;Y>#{$*(;);/!;W<<@<{< 1[7?9-b[d]i]n[q%t=u=v+w=z{F[J[N)Q>S+U[V]X[$@)>,$-//>;-=[?@]]_[}] 1&5)f&i,n#rWsQtxvrxLyMDzGMKLM*P+XYY,Z-$)&U,V.S/s:@;{=,]K{S~M 0)5$8WcqeAgulZn)pRq$r&v)A/C*ENHGJRLNO_R]S&T=X=%-)$,F/K;H<.@/[,]T_){+ 3;8<e;i;k:mPo$qXr&x/B=D:F!J-N@R^X?%/+,-&..<=[^_)~. 3?6,aYd>iPl[n[q=v?yYC,F?I^N]P%T@WS!+#P&])]+X,R-+<S>@@(^%_]~> 3E5I8F9zaSbWj!n%p(r#uUxEAFEFF!I)L*N,Q:S/U,Y%$O&x*C+I,</?=^@?_+}& 0(1<2@6?9?d@g-i#k;o?t[u^v?A$B&C=E=J?O=S%T*U^Z@&@)?*(,$.,/_<^>[@]_[ 2/7YbVdSg%i-l:n;r<t<x/F)H*JVK+L[P^R^W^#[(<-$:M;X<(@/{<}< 2?6Y7-9<e^kTl=q]s/wXy?C[G=IYL[S_UJX/Y@&?(?)(*F-;.?>]@/[S^=}? 1(3.7>b&c>e@g>k(m>p?w[y?A(C[G?I:K#L=M|Q^U?Y(%L&X(@-)<P=.[>_^|]~> 0>6^c]e(g+j)l>p>u?z^D?F/H!J@K]N@P,R#S;T?V>!>$>(@*;.X:>>>@.[W];_? 1-3Z4<5^8@b.c]e]h;lXm+p<v&C=E=H,I;M.O*SQU*X*#&%u&;+.<&^=~/ 1Z5;8?b=e%g<h>n;s<v%y=z?A[D;HZK=L?R^W?Y#!Y$+&=)=++-Y;?<[@^|=~. 2=4$5,8)a/i,l?n?r*v#x,D+I]L/NZO(R&T/!,&^*.,W-!;*<:@,{=}] 0=2;6<8<g=i?k?m=p/s<u=A;E<I?K?N?R<V=W>Z>#=(.)?+^.]=[[@^[}? 2<4.5%b;d]i^m!q?r]v@w.xXBSDWE.G?K=N.OZS&W:!/$*&X,{;?<;>S?P]Q{,}; 0?4>7=b;e>g(i>k>o[r[u,v>x]B^E]H^L.RZWTX?Z@$>)]*<+<-{:;<)?P_Z}$ 4[9.c+e&f^k;q)u$B,C+FSG(K;PQSEVuWIYzZ;#%%<-U:J;#]Y{P|# 2^8^d^g^j]o[s[u@x>A>C?F?K^N>R;V>X>!>#:%@*[+:-@.:/;:@=@>?[@|] 1w2Y4(8&e$gVlKnmp%q,u*yZz-CXG#N-T<UMWUZv!J$S+*,W/,=?]^_U}S~z 0#2/6>a<f+hKk*n,p#sJt#u+z.A<F<H(JxL<Q@W]Z?$;%+&D)D*-+</@?^^]{=}(~A 1/5?8!9JbVg$l.q*wOyEAFBVD@G;KWM>O^R-TUV=Z:#+%$(.*.-+;-<O=N?:_^|;~Y 0%3&5=8^b^d$e:i:o*s$uSvExIz*C^E[M)Q$UVYH!o#9$Y&**+:)>-^.}+ 4Qe#i#lUn-p/s.u-y(A(C&EXI.J.L#M&P#SVUPVSW$Z!$X&V)/.:<?>^[@],{>}.~# 7Y8YaMbSdGeSkYoKpSsLyBzQBXC!GOHXO-Q[R^U=XZ#L%W*W+P,%??[_]@{( 3?6^8[c?i;m/q.s,v*A,D-G:K:M-PWRTUxW!#+&/):*:-!.;=?>*](_T{X|; 2?5[7?9?d?h^j^k=m#n;s=v@y^D@G=J;M:Q/R:V%XZZR!V%=&:))+::Q==?;]:|< 1)4/5-6R9!g<i[lXo/v+xXz>C:G/H.JVL)P:QEZU#V%N*.+::;<&>??^|;}.~V 2/6+e(g*i(k>l?m@p@u>z-A.C(G^H[M,P)RXS:V&Y>$^+^.[;??[^(|^}[ 0%2#3V8<b]c^f^h/i<mYqYuTv*x!z/C)FZH)K%N*P)S%V%!!&V()*T/<:>><[-{, 9.e;f,g?i/n,w+x/z&C>D.E?J.T)WZY?Z,!@#^%>(!)&,Q<&?!@=[?]@^^|&~. 0>4-5#7-9Ub(d-f-k$m>p$t-v-y(zSB-DYE-I>O^P/S^#=$%(>+%,=?^]/^^|] 0$2>5^7^b[eYh?l>p>r>uWx@A]F[H<I$L_M?O[Q@V<X+YX#=&@)@-=/Y:+;:??_[|] 2*4,5^a?f/h-iWl)o+q)u$wPy?B@D=G.K*M&N<O;Q/T&ZR!G$()*,);#=D?(^-|* 0@5[a?d^j[l@p$rJsKt>v^A[G?J@P<UUVBWAX:Z?$@&@,>:@;<>@@=_!}K~$ 1H2u3z7naSgSlXrHwry8zmDiFaGRKZP:T*!L#B$E%E)z,+?^^/{( 3:7.e>h:i(kHmWoYp>q]t[z-EXG;K<M:Q.X>!:#(%F(W*Y+>,_/[>._X|; 1-4+5V6#aZc=e[h^i<lHnJq@t[x<zZF,H/K.M*PxRvV;!@$=%%(.*%,@/?<;@x]w{Z|+ 0M1R8#e-j,m)pZsSuzvAzFADCPFVIWJ*K,O,R,W(X$ZJ#Q%U&R)++./^;^=^@[{/}* 2?4,6Wc-g.h%k:l;oXu;y?z*C_E?I%M^P]Q@R,U]W/ZX&:)=+.,$:<=W]+^;|<}/~& 1%4^8[b<d*f?jXk&o$q@v@y;A*C?FXH$JZL)M^R@U;X*Y?$X%&*(,_;[=<@*]?{X|& 1<a;e,gRh?n?q+s>u>z;G=I<KTL^S]VRW=X^#*%^+^.?;U<^@]^?|O}= 0I1-3_9@cYeFiDj)k<m>r<ACB*E?K@MVODRTTYU<X:%?.+/?;[[^^#{I 2;6<8#9>e^i@k/lVnUp;q@u^z>B!C<E;H;I*J:N&PJRIT)X:%<(!*<::>)@I^J_&|- 0@4[9>bTc,d:hTi>k]o;v$xLB$GXJ<K^N@S=UPV/W:!<%^(],-;$>K[$|X 1,4,6*8&cVdSfIg%h+l+oWq+t(uVwTx(B$EXF&G(K+UZVZWWXr!G#!(++./?<[[^^]{< 0$5P8?9]h,k+p)r#vUw^y^C@F;J$OPQ<S]Z+$,%+)++(.Z;<<@>[][{; 2:3&4+aYb<f:i*nYo;r>v.A%B]D^I:M(O^Q]U/Z!#>%;*+/X:.;;>/[)^X|X}; 2*4*7V9%b$f#iSkWl+n+pTsTt!y%CUE*K,M#O(Q^S?T)X.$:($,::.?)@]][^(}, 1[5?8*9$atd+f:l@o[r?v*wtA,B:I]K^P<R*S$TtW+X/Z<#$(])^,?;*<t@+[/^< 0G1=3<8#a+b>i$l>s+v<w^B,F=G_L)O:Q:VXXZY(%G&[+:;,?,@>|: 1.6(9Ua%f#jDk&l.r*w+A+C+EZF,J.NQO=P^U?V+Z;&/(.*Z++-+:*>M?=^= 4?5!7>a[e>f+i@l?p[w]z]C>D#E?H^N?OYP>T[X[Y+#@&^,@.+<[]>^!_?}?'.split(' ')
+const edges='1%8YaWh$k#m#n.s*t*wPBRCND*E?L/Q-R:XR&x*++:<=[(]{^^~- 1.6&bUe,g!i/m:o:u:v;x$y.B=C&E<J;N/Q:S/UPXZZS$)*?:^;]=!@/]/^%_< 5,c.g;h&kZm.n.r!s^y[B=F;J.P*S$U-W.Z:#R(.).-&.^>[@>{;~. 2=3;a,d-j=k-m=o/p@w>z>B;E?G@I=K%N:O)Q.S,V#WU!/$=%-(?*/+^/>;+=@[_{? 1<4>5:6Y8Xa?e@j@l%m&n;o<s?v[y[CZD>I=N-PRT%Y-$/*(+].^;^=[?$^!_-~: 0-1>2>3*8ObYfZi=k?t-w>x>B+F#HYIxJpL=M|N?TPVYZY#?%<&@)%:&>.[,{+~+ 3P5&c&f-g#i.j+lUn/u=x_y;z_D#E/K,L>O;Q!R&VHXS%-&));+!-(;O<!=#].{.}$~. 0:6YaReNhNjzm:n:v?z;F.I;L?N%Q,WXYWZ.$.*>.[;^<[=+@@]>|X~Q 1-4S5u8Sb!e$iNm;o:sStzuJw:x?B;EYH=K=O$PLS>X<#!%;&<*>-*.Q:^?[^Z~; 5X6U7+9/b-d%k,r,yYB-C^E]F<MBNYO;TYVV$O(x)-*.-Y>E?@]/_/}, 1=3=6:8,e#hNj)k/m<o=r;t-v$x*z$B^G^I>L&O.Q:S&U-X,!)*@-)/?;[>?[-{+~Z 3X5N6Z7ZboexhQm.pPq&t[v&y+zXA.B.DQIMLFM?Q<T;V;#+%W&:;_??]!^;}/ 1<4,8M9)a*e)j=m>p-s+u)B:E=H@J?N;Q;W;Y:#:&?)<+^/^?[[-^Z_={?}? 3.7-a)b!cveof*j*k<o*p?s)u@y?A;E;G#I;K.ORP$Q#UTVrXoY&%,+?;?@^^[|; 2X4:8,aPe,jOl-n-rRs.v,xYz=C?E/GXI/R<T,YKZ)$&*#+?.,:T=^{<~- 0$1:6%8?b.d#f^h[p.u:w.A$F#G*H%J:NTQ)SYWMX#Y!(:+,/,<-@%^J_M{F|& 0;1;3>6?8>9)b#e;f]i@n/syuGv*x>B/HJI<M-S?XSZ[!=#{)-/L:-?;]@|L~T 0@1U3Q8[a(bGg,k@m@pVt^w&yKC,G>K^LNP+T#UNZ(%;)]*C+I,w/X<#=R[({> 1?7Xa<c;eWl[n[uWw;y<BXH^K^P#QTR(U;V:!U$/&^)^+/-U<:=;@([T^#}[ 5-7+dPg=i<kXn!o!rUuKw+x*AUG,I)KXNDPWRZUVY]#<(E+!,&/!<_?/_K}) 3.6T7Da+d<f<iWm;q(sStBw$y/B/C.GYI<M/P!QOROT^U:X=$Z&<+-.%/S<^]<_Z~; 0-1<6?a?d>g=i;o;p%v-A?C?GZJGK>L@P^T[W>Z/%*&=)=+*.-:<;>?^]?{%~L 3]8<c)e<h)i=l>p>q>r&w;y(z;E]I@K#N+QWS[V^Z=$!(@*,+X-?/::^>>?;[X{+~> 0>2=3-4&7)8)b*f:j[m>p;t,w,y,A)B:D:I@K;SXXXY{%?&[*=;T=#?$@:]<{?|? 0;1:5%8JbOg&n;o:r/s-xMyRAJB-C?J=N+OZUBVGX*Y@Z?)>--=L>R?;@_]? 3;5/7Ve[g^mVn(q<r<tWz]A?D?H!IUJ(M;O/SVU/X^!>%Y+<-//):U=,@^^?|Y 6&7:d^e?jSnKozp!q,sYzvABB!G)I%PBSwTJWC#9(e)%/%<U^O_L{Y|)~! 1%8YaWh$k#m#n.s*t*wPBRCND*E?L/Q-R:XR&x*++:<=[(]{^^~- 1W5MexgNhVl!p,s)t!u<v=A!KHL-R*U,X#Y:Z?&*+N-X/^><[/|%}) 1+2*6DaVe#fYhHjHm*n,p&sMtBxXBYCYFOGPI+L,PQU@X^Z@$#(,+-,&<<?:[+{T~, 4?6^8/a@dWg+m/p;s.vTy)z*H=I&K;NTP(S,T%W;Z?!,$](X+/:);?>^?/@^_Z}/ 1;2.4X7>8^a?gXh?i[n,t&x%yPB;C>H#KVL>N;R.V;Y>#{$*(;);/!;W<<@<{< 1[7?9-b[d]i]n[q%t=u=v+w=z{F[J[N)Q>S+U[V]X[$@)>,$-//>;-=[?@]]_[}] 1&5)f&i,n#rWsQtxvrxLyMDzGMKLM*P+XYY,Z-$)&U,V.S/s:@;{=,]K{S~M 0)5$8WcqeAgulZn)pRq$r&v)A/C*ENHGJRLNO_R]S&T=X=%-)$,F/K;H<.@/[,]T_){+ 3;8<e;i;k:mPo$qXr&x/B=D:F!J-N@R^X?%/+,-&..<=[^_)~. 3?6,aYd>iPl[n[q=v?yYC,F?I^N]P%T@WS!+#P&])]+X,R-+<S>@@(^%_]~> 3E5I8F9zaSbWj!n%p(r#uUxEAFEFF!I)L*N,Q:S/U,Y%$O&x*C+I,</?=^@?_+}& 0(1<2@6?9?d@g-i#k;o?t[u^v?A$B&C=E=J?O=S%T*U^Z@&@)?*(,$.,/_<^>[@]_[ 2/7YbVdSg%i-l:n;r<t<x/F)H*JVK+L[P^R^W^#[(<-$:M;X<(@/{<}< 2?6Y7-9<e^kTl=q]s/wXy?C[G=IYL[S_UJX/Y@&?(?)(*F-;.?>]@/[S^=}? 1(3.7>b&c>e@g>k(m>p?w[y?A(C[G?I:K#L=M|Q^U?Y(%L&X(@-)<P=.[>_^|]~> 0>6^c]e(g+j)l>p>u?z^D?F/H!J@K]N@P,R#S;T?V>!>$>(@*;.X:>>>@.[W];_? 1-3Z4<5^8@b.c]e]h;lXm+p<v&C=E=H,I;M.O*SQU*X*#&%u&;+.<&^=~/ 1Z5;8?b=e%g<h>n;s<v%y=z?A[D;HZK=L?R^W?Y#!Y$+&=)=++-Y;?<[@^|=~. 2=4$5,8)a/i,l?n?r*v#x,D+I]L/NZO(R&T/!,&^*.,W-!;*<:@,{=}] 0=2;6<8<g=i?k?m=p/s<u=A;E<I?K?N?R<V=W>Z>#=(.)?+^.]=[[@^[}? 2<4.5%b;d]i^m!q?r]v@w.xXBSDWE.G?K=N.OZS&W:!/$*&X,{;?<;>S?P]Q{,}; 0?4>7=b;e>g(i>k>o[r[u,v>x]B^E]H^L.RZWTX?Z@$>)]*<+<-{:;<)?P_Z}$ 4[9.c+e&f^k;q)u$B,C+FSG(K;PQSEVuWIYzZ;#%%<-U:J;#]Y{P|# 2^8^d^g^j]o[s[u@x>A>C?F?K^N>R;V>X>!>#:%@*[+:-@.:/;:@=@>?[@|] 1w2Y4(8&e$gVlKnmp%q,u*yZz-CXG#N-T<UMWUZv!J$S+*,W/,=?]^_U}S~z 0#2/6>a<f+hKk*n,p#sJt#u+z.A<F<H(JxL<Q@W]Z?$;%+&D)D*-+</@?^^]{=}(~A 1/5?8!9JbVg$l.q*wOyEAFBVD@G;KWM>O^R-TUV=Z:#+%$(.*.-+;-<O=N?:_^|;~Y 0%3&5=8^b^d$e:i:o*s$uSvExIz*C^E[M)Q$UVYH!o#9$Y&**+:)>-^.}+ 4Qe#i#lUn-p/s.u-y(A(C&EXI.J.L#M&P#SVUPVSW$Z!$X&V)/.:<?>^[@],{>}.~# 7Y8YaMbSdGeSkYoKpSsLyBzQBXC!GOHXO-Q[R^U=XZ#L%W*W+P,%??[_]@{( 3?6^8[c?i;m/q.s,v*A,D-G:K:M-PWRTUxW!#+&/):*:-!.;=?>*](_T{X|; 2?5[7?9?d?h^j^k=m#n;s=v@y^D@G=J;M:Q/R:V%XZZR!V%=&:))+::Q==?;]:|< 1)4/5-6R9!g<i[lXo/v+xXz>C:G/H.JVL)P:QEZU#V%N*.+::;<&>??^|;}.~V 2/6+e(g*i(k>l?m@p@u>z-A.C(G^H[M,P)RXS:V&Y>$^+^.[;??[^(|^}[ 0%2#3V8<b]c^f^h/i<mYqYuTv*x!z/C)FZH)K%N*P)S%V%!!&V()*T/<:>><[-{, 9.e;f,g?i/n,w+x/z&C>D.E?J.T)WZY?Z,!@#^%>(!)&,Q<&?!@=[?]@^^|&~. 0>4-5#7-9Ub(d-f-k$m>p$t-v-y(zSB-DYE-I>O^P/S^#=$%(>+%,=?^]/^^|] 0$2>5^7^b[eYh?l>p>r>uWx@A]F[H<I$L_M?O[Q@V<X+YX#=&@)@-=/Y:+;:??_[|] 2*4,5^a?f/h-iWl)o+q)u$wPy?B@D=G.K*M&N<O;Q/T&ZR!G$()*,);#=D?(^-|* 0@5[a?d^j[l@p$rJsKt>v^A[G?J@P<UUVBWAX:Z?$@&@,>:@;<>@@=_!}K~$ 1H2u3z7naSgSlXrHwry8zmDiFaGRKZP:T*!L#B$E%E)z,+?^^/{( 3:7.e>h:i(kHmWoYp>q]t[z-EXG;K<M:Q.X>!:#(%F(W*Y+>,_/[>._X|; 1-4+5V6#aZc=e[h^i<lHnJq@t[x<zZF,H/K.M*PxRvV;!@$=%%(.*%,@/?<;@x]w{Z|+ 0M1R8#e-j,m)pZsSuzvAzFADCPFVIWJ*K,O,R,W(X$ZJ#Q%U&R)++./^;^=^@[{/}* 2?4,6Wc-g.h%k:l;oXu;y?z*C_E?I%M^P]Q@R,U]W/ZX&:)=+.,$:<=W]+^;|<}/~& 1%4^8[b<d*f?jXk&o$q@v@y;A*C?FXH$JZL)M^R@U;X*Y?$X%&*(,_;[=<@*]?{X|& 1<a;e,gRh?n?q+s>u>z;G=I<KTL^S]VRW=X^#*%^+^.?;U<^@]^?|O}= 0I1-3_9@cYeFiDj)k<m>r<ACB*E?K@MVODRTTYU<X:%?.+/?;[[^^#{I 2;6<8#9>e^i@k/lVnUp;q@u^z>B!C<E;H;I*J:N&PJRIT)X:%<(!*<::>)@I^J_&|- 0@4[9>bTc,d:hTi>k]o;v$xLB$GXJ<K^N@S=UPV/W:!<%^(],-;$>K[$|X 1,4,6*8&cVdSfIg%h+l+oWq+t(uVwTx(B$EXF&G(K+UZVZWWXr!G#!(++./?<[[^^]{< 0$5P8?9]h,k+p)r#vUw^y^C@F;J$OPQ<S]Z+$,%+)++(.Z;<<@>[][{; 2:3&4+aYb<f:i*nYo;r>v.A%B]D^I:M(O^Q]U/Z!#>%;*+/X:.;;>/[)^X|X}; 2*4*7V9%b$f#iSkWl+n+pTsTt!y%CUE*K,M#O(Q^S?T)X.$:($,::.?)@]][^(}, 1[5?8*9$atd+f:l@o[r?v*wtA,B:I]K^P<R*S$TtW+X/Z<#$(])^,?;*<t@+[/^< 0G1=3<8#a+b>i$l>s+v<w^B,F=G_L)O:Q:VXXZY(%G&[+:;,?,@>|: 1.6(9Ua%f#jDk&l.r*w+A+C+EZF,J.NQO=P^U?V+Z;&/(.*Z++-+:*>M?=^= 4?5!7>a[e>f+i@l?p[w]z]C>D#E?H^N?OYP>T[X[Y+#@&^,@.+<[]>^!_?}? 0;2;8S9)dPeXfRg&i=n=s=tTx%A;F:K<PRR-S?W@#_%<(Z+;-^<@@[[<_T|) 3?4^7[a?e/j.m-n.q:t:u)y&B!C.HZM?N[RWUW#O$+(.,./:?$[Z]/~! 4$5;6$9<a&b@g>k]lQm>s[y&z<C$D;E?J?O$T[Z^$[%@.^>[^$_?~? 2*6w7vb#d%fKh(j)n,u%xZyqCyFWG(J-M;Q^V@#=)--=:?@^_= 0[3@7>8?b>e?h[k^q;t>w[z>C@H@J[M@Q?R[V@X@![%^&;);,;/>;@?>]?}@ 2<9>fYg.h;j:o(p@s:tSy^D;FTG=J:LZN@Q>S.TYW:Y*#Q&/).-V:/<*>M?.[=^<}X~: 0:2X6;b?f^g^iXm;rXs^w!y?B;F;J:MSS.TIUHV?Y^Z]#W(;,W.^>?[;{;~; 0?4[7>9/a@b@e>h:j?p?s,u>w$x#y@z/E[H[J>L+N@Q]U@!^(>+^-^>][]_[|, 2=7;b$e>g?h,j@o<u-B>C)F>G>J=KXM#S@UZY+!Z#.%;+?:^;]<->Z]/^${<|> 0;3@8[aWe?h%jSk?n>oTs+v>A@C@EYH>N?S=TZU(VYY+$;)>+L-$;/@^]^{W 3=5)8]9Xa)cRd:h@n>o<pUt+B;C;DVI;J>P>S<TTX*#*)>*W:@>^^__Y|/~> 0?3]5^b[e:m?r=s-x@D>G>J?M@O?Q>T$U(%P&<+:,]-^.*;+<Z=;[>^?_+}, 3]8]c]d-e[h]k]m[v=x[H?I:K[M^O^R^T^V]W-X[!]%]([)!**<?=?~] 0^1?b>c^n^p;y?z@A;K^L:O%PSTZWSXYYS$$&+(*)^,&><?>~: 1;7(dZg;i=m;p:q/tUu;v;y-D#HXK=R;V<X%Y[$[(:-*:L;^@={/}T 0S5#8X9PavcOe!j,n+r(u$vPwNA$C$EUFBGVI+O^S@Y;ZY&,))*Y+G,L-Z/.>[]>~+ 2>6<aWb%d/g^l^p>s<x%zXA:C^H^L>P<T&VWW:Z[&^+>.<=%?Q@:]^}^ 0:2;4$7]b^f;h*iSl*o;r$u]x^B=ENGNI*K;N$Q[U[Y/!(#P%P&**;-$:]=][;_Q 3/9$b@c^g^j@m;r;t-wRzOD;H=M/NZRZU@V@Y[#@(;++-=:;<S>W^<|> 1,3+5T7!8^d=j.o+v&x#zLBSC=F:H-I#J+LXM)R#WY!W%I),/+=X>+_+ 1?4<8>9[d^i^k]n[q?t>y>C<F?H[K[N>O:R!S@U]W@Y]#]&[*@-?.>?<^>|?~@ 2:3>6]7]9^c^e]i>k:n,p&tWu+x;z<C:F;J.M*P$TVVRXQ!%#+&.).-;::;/>-])_&~Y 0$4K7$8(c#f@i<mSp:t)w^y]A;ERG)H.L$O>Q.S(VIY!Z#%S),,$;E<O>S?Y^S|-~* 0[1P2O3:5W7@a]d>hVj<l]o@p:sUu;x]B>D!H^M:OVQ:S?W>!T%[*]-V/:;?@]^*}^ 1-4Y7S8$9MbZe,g+p+r[t]x^B>F.I+PKSGT&V,!,&,+$,!-P.O/X=I_F{Y|( 4<5;8$a[d[i;k,lYmVo=q?s@w[A^E]G?N;P-QOROS@W?!;%Y(V*;+>;@@^^^|@ 0;4?c<e;f&h*i,k*l<n<q,r-t&u;v#w;x;F?H>J;M-N>Q]U[!^$[+]-^.^>[][_?|, 1L2>4_8=9|d[i%jIoOp[w]z>B-E%HEKNL>O]S?X;!&%H*S+?-?;??<^({$|D'.split(' ')
 // Swappable CX artwork. Keys follow the part names/codes, independent of roster order.
 const lockPaint={
  Dran:['eef8ff','17abff','wyrm'],Wizard:['c2ec30','ffcd16','bolt'],Perseus:['60279f','aa9aff','helm'],
@@ -633,7 +664,7 @@ function artwork(group,id,selection,empty=false){
   // Lower-case claws are cast with the metal, also when they are painted.
   const [arm,tint=metal]=claw.split(':').map((v,j)=>j?'#'+v:v),style=arm.toUpperCase(),cast=style!=='N'&&(tint===metal||arm!==style)
   if(plate)resin(cx?46:49,plate)
-  const wide=/Tyranno|Bear|Rod|Buster|Valkyrie|Griffon|Storm|Xeno|Rock/.test(blades[id][0])?47:41.5
+  const wide=/Tyranno|Bear|Rod|Buster|Valkyrie|Griffon|Storm|Xeno|Rock|Cyclops/.test(blades[id][0])?47:41.5
   hollow(cx?plate?45:40:wide,cx||!cast,cx?plate?43:39:cast?26:wide-3)
   if(cx&&plate){
    // The Assist Blade shows through three long gaps.
@@ -644,6 +675,8 @@ function artwork(group,id,selection,empty=false){
    disc(31,ink);disc(30,shade(hub,-.12));repeat(3,()=>{rib(24,29.6,-.42,.5,shade(hub,.12));rib(27.6,29,-.4,.2,shade(hub,.6));rib(23,29.6,.55,.62,shade(hub,-.6))},rad(-30))
    if(style!=='N')repeat(3,()=>grip(style,tint),blades[id][0]==='DranBuster'?Math.PI/2:-Math.PI/2)
    disc(23.5,ink);disc(22.6,shade(hub,.35));disc(21.8,chipColor)
+   // L-Drago has a hexagon in place of the round chip.
+   if(blades[id][0].startsWith('L-Drago')){const six=(l,c,line)=>facet([0,60,120,180,240,300].map(a=>[l,a]),c,line);disc(30,shade(plate,-.1));six(27,'#c8ccd2',ink);six(24,chipColor,null)}else
    turned(63,()=>{for(let j=0;j<10;j++)rib(19.6,21,j*.12,j*.12+.06,ice)});turned(215,()=>{for(let j=0;j<7;j++)rib(19.6,21,j*.14,j*.14+.09,markColor)})
   }
   // One of the three arms that hold the chip, pointing outwards along +x.
@@ -724,6 +757,42 @@ function artwork(group,id,selection,empty=false){
     case 'Hells Reaper':repeat(5,()=>{facet([[36,-26],[48,-22],[54,6],[44,20],[36,10]],finish(plate,52));sliver(-20,6,50,1.6,hex('ffb0a0'),null)});slivers([[-52,-24],[128,156]],47,3,ink);break
     case 'Fox Brush':repeat(10,()=>sliver(-13,9,52,3.4,hex('e03a30')),rad(8));break
     case 'Cerberus Flame':repeat(6,()=>facet([[36,-22],[48,-20],[55,3],[44,18]],finish(plate,52)),rad(20));repeat(3,()=>{facet([[42,-13],[55,-9],[57,0],[55,9],[42,13]],ink);stud(50,5,metal)},rad(0));break
+    case 'Hells Nether':
+     disc(49,ink);resin(48,plate);repeat(3,j=>{rib(33,41,-.2,.22,shade(plate,-.72));rib(34,40,.62,1.02,shade(plate,-.34));rib(44,47,-.62,.3,shade(plate,.42));rib(43,47.5,.42,.5,shade(plate,-.6))},rad(-70))
+     repeat(5,()=>{rib(51,57,-.26,.2,ink);rib(52,56,-.23,.16,shade(metal,.12));rib(54,56,-.2,0,shade(metal,.7))},rad(-84));break
+    case 'Crimson Garuda':slivers([[-50,-14],[134,168]],53,5,plate);repeat(3,()=>{for(let j=0;j<4;j++)rib(31,45,.44+.12*j,.5+.12*j,shade(plate,-.62))},rad(-90));break
+    case 'Heavens Ring':repeat(6,()=>{facet([[33,-13],[47,-9],[57,-6],[59,0],[57,6],[47,9],[33,13]],finish(metal,60));facet([[35,-6],[57,-4],[58,0],[36,-1]],shade(metal,.8),null);turned(30,()=>{stud(43,5,plate);rib(55,58,-.2,-.03,ink);rib(55,58,.03,.2,ink)})},rad(-90));break
+    case 'Horus Shatter':repeat(3,()=>{for(const [a,l] of [[-50,57],[-38,54],[-26,51]]){sliver(a,a+36,l,1.3,shade(metal,-.6),null);sliver(-a-36,-a,l,1.3,shade(metal,-.6),null)}},rad(-30));break
+    case 'Cyclops Eye':repeat(2,()=>{sliver(-150,-76,41,7,hex('e6c634'));sliver(-138,-104,43,2.2,hex('fff4b0'),null);turned(-64,()=>facet([[38,-8],[44,-5],[43,7],[37,5]],hex('ff72cc')));q.save();q.translate(50,0);disc(8.5,ink,0,14);disc(7.4,grad(metal,.6,8),0,12.6);q.restore();sliver(-128,-62,54,1.3,shade(metal,-.55),null)});break
+    case 'Tricera Spiky':repeat(3,()=>{for(let j=-1;j<2;j++)facet([[44,j*16-8],[55,j*16-5],[61,j*16],[55,j*16+5],[44,j*16+8]],finish(metal,58))},rad(-90));[0,180].forEach(a=>turned(a,()=>{for(let j=-1;j<2;j++)rib(48,57,j*.17-.05,j*.17+.05,ink)}));break
+    case 'WizardArrow 2.0':[[-64,36],[116,216]].forEach(([a,b])=>{sliver(a,b,51,5,plate);sliver(a+9,b-48,53,1.6,shade(plate,.65),null)});break
+    case 'KnightShield 2.0':slivers([[-76,-52],[44,68],[164,188]],54,3,hex('1fae8a'));break
+    case 'HellsScythe 2.0':repeat(6,()=>{facet([[45,-12],[53,-7],[52,4],[45,-2]],ink,null);sliver(-26,4,56,1.6,shade(metal,.7),null)},rad(12));slivers([[-148,-120],[-30,2]],50,2.6,plate);break
+    case 'L-Drago Upper':case 'L-Drago Rapid':
+     disc(51,ink);resin(50,plate);repeat(3,()=>{
+      for(const l of [40,45]){rib(l-.6,l+2.2,-1.02,.16,shade(plate,-.35));rib(l,l+1.7,-1,.14,hex('e0202c'))}
+      facet([[31,14],[42,12],[46,34],[41,52],[32,46]],hex('17171b'));facet([[34,20],[41,18],[43,33],[36,40]],hex('eef06a'),null);facet([[36,26],[40,24],[40,33]],hex('17171b'),null)},rad(-90))
+     repeat(3,()=>{if(blades[id][0]==='L-Drago Upper')facet([[47,-9],[58,-11],[62,1],[55,9],[47,7]],hex('c01c28'));else for(let j=0;j<3;j++){facet([[48,j*14-18],[58,j*14-16],[61,j*14-8],[56,j*14-5],[48,j*14-7]],hex('33321f'));sliver(j*14-16,j*14-8,55,1.6,hex('e2dc4a'),null)}},rad(-26));break
+    case 'Driger Slash':
+     disc(55,ink);disc(54,grad(metal,.5,54));repeat(2,()=>{facet([[43,-30],[53,-37],[60,-14],[60,12],[54,24],[45,15]],hex('ee6a1c'));sliver(-26,12,55,2.4,hex('ffb83a'),null);facet([[41,-66],[54,-68],[55,-38],[43,-35]],hex('2a1412'));facet([[43,74],[59,79],[63,91],[58,104],[43,105]],finish(metal,60));facet([[47,83],[57,87],[57,95],[47,97]],ink);facet([[49,98],[56,99],[55,104],[49,104]],hex('f4dc20'))});repeat(4,()=>rib(32,39,-.36,.36,shade(metal,-.62)),rad(45));break
+    case 'Dranzer Spiral':
+     disc(47,ink);disc(46,grad(plate,.5,46));repeat(2,()=>{facet([[40,-108],[55,-110],[61,-92],[62,-60],[61,-24],[53,-10],[45,-6],[42,-40]],finish(plate,62));facet([[44,-100],[53,-102],[56,-66],[53,-42],[45,-50]],hex('e23a24'));facet([[54,-86],[59,-68],[59,-42],[53,-28],[52,-58]],hex('ffc62a'));facet([[47,-30],[55,-24],[52,-12],[46,-16]],hex('55565e'))},rad(-20));repeat(4,()=>rib(32,40,-.33,.33,shade(plate,-.62)),rad(45));break
+    case 'Draciel Shield':
+     disc(47,ink);disc(46,grad(plate,.5,46));repeat(8,j=>{facet(j%2?[[41,-20],[52,-17],[54,0],[52,17],[41,20]]:[[41,-15],[54,-13],[62,0],[54,13],[41,15]],finish(plate,60));if(j%2)facet([[45,-5],[50,-4],[50,4],[45,5]],hex('f09a2c'));else{facet([[44,-7],[54,-7],[57,0],[54,7],[44,7]],hex('24246e'));facet([[46,-5],[53,-4],[49,0],[53,4],[46,5]],ice,null)}});repeat(4,()=>rib(32,38,-.33,.33,shade(plate,-.6)),rad(45));break
+    case 'Victory Valkyrie':
+     disc(50,ink);resin(49,plate);repeat(3,()=>{for(let j=0;j<3;j++)facet([[34,j*12-18],[49,j*12-30],[53,j*12-22],[37,j*12-10]],hex('f2de22'),ink,.8);sliver(20,72,54,4.4,hex('2448c8'));sliver(26,64,57,1.6,hex('e22a3c'),null);sliver(30,52,53,1,ice,null);turned(48,()=>stud(42,4.6,hex('c8ccd8')))},rad(-68));break
+    case 'Valkyrie Volt':repeat(5,()=>{facet([[34,-40],[49,-34],[57,-14],[52,8],[41,6]],finish(metal,58));sliver(-34,0,52,1.5,shade(metal,.85),null)});slivers([[-74,-48],[46,72],[166,192]],52,4.4,hex('d01c2c'));break
+    case 'Leon Fang':repeat(10,j=>facet([[34,-22],[44,-17],[51,3],[42,13],[34,8]],finish(hex(j%2?'cf983c':'96682a'),51)));repeat(4,()=>[[50,-5],[54,-1],[51,4],[47,0]].forEach(([l,a])=>studs(l,1.5,hex('23252d'),a)),rad(38));break
+    case 'Hornet Fort':disc(51,ink);disc(50,hex('b8743c'));repeat(14,j=>{q.translate(43,0);const c=j%7>3?'#ff8a1a':'#f4f2fa';path([-7.6,0,-3.8,-8.6,3.8,-8.6,7.6,0,3.8,8.6,-3.8,8.6],c,ink,1.2);path([-5,-1,-2.6,-6,2.6,-6,1,-1],shade(c,.5))});break
+    case 'Kraken Wriggle':disc(50,ink);disc(49,grad('#5a2a9c',.5,49));repeat(4,()=>{sliver(-46,40,44,6,hex('1fb4bc'));sliver(-30,14,47,1.5,hex('a8f4ee'),null);for(let j=0;j<4;j++)studs(42,1.7,hex('9a5ae0'),j*13-26);turned(45,()=>stud(44,6,hex('2fd0d0')))});break
+    case 'Bucks Antlers':disc(50,ink);disc(49,grad(plate,.5,49));repeat(4,()=>{facet([[40,-44],[50,-40],[59,-18],[52,4],[44,-6]],finish(hex('3c2696'),58));facet([[36,-12],[46,-26],[46,-13],[55,-8],[47,-2],[49,16],[42,6],[38,24],[35,8]],hex('f6a41e'));},rad(10));break
+    case 'Kong Yell':[0,180].forEach(a=>turned(a,()=>{for(let j=-4;j<5;j++)rib(48,59,j*.15-.02,j*.15+.02,shade(metal,-.62))}));break
+    case 'Medusa Stun':repeat(6,j=>{sliver(-24,30,54,3.4,shade(metal,j%2?.35:-.2));turned(34,()=>{q.save();q.translate(52,0);disc(3.6,ink,0,6.6);disc(2.5,hex('ecd62c'),0,5.4);q.restore()})});break
+    case 'Bat Gust':slivers([[-74,-40],[46,80],[166,200]],43,3.4,plate);break
+    case 'Jaguar Clutch':repeat(12,j=>{facet([[42,-13],[53,-9],[58,0],[53,9],[42,13]],finish(metal,58));facet([[43,-9],[52,-6],[57,0],[44,-1]],shade(metal,j%2?.75:.4),null)});break
+    case 'Viking Hack':[-140,-20,100].forEach(a=>{sliver(a,a+36,55,5,hex('38b4f4'));sliver(a+8,a+24,56,1.4,hex('b8e8ff'),null)});break
+    case 'Crab Clamp':slivers([[-64,-28],[116,152]],51,5,plate);break
+    case 'Aegis Rampart':repeat(9,j=>stud(53,j%3?2.6:4,j%3?metal:hex('d8a81c')),rad(-30));break
     case 'Emperor Might':repeat(8,j=>{facet([[36,-22],[48,-18],[56,0],[48,18],[36,22]],finish(plate,54));facet([[38,-14],[48,-14],[55,0],[44,0]],shade(plate,.45),null);facet([[38,14],[48,14],[55,0],[44,0]],shade(plate,-.25),null)});break
    }
   }
@@ -801,6 +870,10 @@ function artwork(group,id,selection,empty=false){
   const mark=(p,c=enamel)=>path(p,c,ink,1)
   const mirror=fn=>{q.save();fn();q.scale(-1,1);fn();q.restore()}
   switch(crest){
+   case 'skull':mark([-10,-10,-12,-17,-5,-11,-1,-18,3,-11,9,-16,9,-9,14,-10,11,1,9,5,-10,5,-12,-2]);mark([-8,-7,0,-10,8,-7,9,1,5,5,5,12,-5,12,-5,5,-9,1],ice);mirror(()=>mark([1.5,-2,6,-4,5,2],ink));mark([-3,6,-3,11,-1,11,-1,6],ink);mark([1,6,1,11,3,11,3,6],ink);break
+   case 'eye':repeat(8,j=>mark([-5,-8,0,j%2?-14:-17,5,-8],'#4a52b0'));mark([-14,0,-7,-7,0,-9,7,-7,14,0,7,7,0,9,-7,7]);disc(5.6,'#1a8a3a',0,5.6,ink);disc(2.6,ink);disc(1.2,ice,-2.4);break
+   case 'shield':mark([-12,-11,0,-15,12,-11,11,4,0,15,-11,4]);mark([-9,-8,0,-11,9,-8,8,3,0,11,-8,3],'#2c5aa8');mirror(()=>mark([1,-5,6,-7,6,0,3,5,1,3],ice));break
+   case 'ape':mark([-13,-3,-9,-12,0,-15,9,-12,13,-3,11,8,4,14,-4,14,-11,8]);mirror(()=>{mark([1,-5,7,-7,7,-2,1,-1],ink);mark([2,-4,5,-5,5,-3],amber,null)});mark([-7,2,0,0,7,2,6,9,0,12,-6,9],'#e8a878');mark([-5,6,5,6,3,9,-3,9],ink);break
    case 'crown':mark([-15,-8,-6,-2,0,-14,6,-2,15,-8,10,9,-10,9]);mark([-10,11,10,11,7,14,-7,14],ice);stud(0,4);break
    case 'fox':mirror(()=>{mark([0,-6,13,-15,10,-1,15,3,0,14]);mark([0,-1,9,-6,5,5,0,12],ice)});mark([-5,1,5,1,0,5],ink);break
    case 'pack':repeat(3,()=>mark([-6,-15,1,-9,7,-14,6,-5,1,0,-5,-6]));disc(4,ice);break
@@ -1309,7 +1382,7 @@ let go=document.createElement('button');go.id='go';$('choices').append(go);
 
 let rat=10,bit=-1,launcher=0,quality=0
 const launchers=['Winder','String']
-const stockBits={"Hells Reaper":"K","Fox Brush":"GR","Cerberus Flame":"WB","Emperor Might":"Op","Glory Valkyrie":"LF","Bullet Griffon":"H","Vanish Lucifer":"WW","Luster Dragoon":"LC","Sieg Superion":"LP","Bison Valor":"DB","Dragoon Storm":"RA","Xeno Xcalibur":"GF","Rock Leone":"GN","Storm Spriggan":"M","Storm Pegasus":"RA","Dran Brave":"V","Wizard Arc":"LO","Perseus Dark":"W","Pegasus Blast":"Tr","Sol Eclipse":"TK","Wolf Hunt":"DB","Phoenix Flare":"WW","Bahamut Blitz":"I","Knight Fortress":"UN","Ragna Rage":"Y","Unicorn Delta":"GU","Brachio Whip":"Nr","Croco Tread":"GN","Phoenix Force":"MT",}
+const stockBits={"Hells Reaper":"K","Fox Brush":"GR","Cerberus Flame":"WB","Emperor Might":"Op","Glory Valkyrie":"LF","Bullet Griffon":"H","Vanish Lucifer":"WW","Luster Dragoon":"LC","Sieg Superion":"LP","Bison Valor":"DB","Dragoon Storm":"RA","Xeno Xcalibur":"GF","Rock Leone":"GN","Storm Spriggan":"M","Storm Pegasus":"RA","Dran Brave":"V","Wizard Arc":"LO","Perseus Dark":"W","Pegasus Blast":"Tr","Sol Eclipse":"TK","Wolf Hunt":"DB","Phoenix Flare":"WW","Bahamut Blitz":"I","Knight Fortress":"UN","Ragna Rage":"Y","Unicorn Delta":"GU","Brachio Whip":"Nr","Croco Tread":"GN","Phoenix Force":"MT","Hells Nether":"Z","Crimson Garuda":"TP","Heavens Ring":"DS","Horus Shatter":"MO","Cyclops Eye":"FB","HellsScythe 2.0":"HN","Driger Slash":"P","Draciel Shield":"D","Victory Valkyrie":"RA","Valkyrie Volt":"V","Leon Fang":"HT","Kraken Wriggle":"O","Bucks Antlers":"D","Kong Yell":"GB","Medusa Stun":"GB","Bat Gust":"GP","Jaguar Clutch":"HN","Viking Hack":"O","Crab Clamp":"S","Aegis Rampart":"GB","Shinobi Shuriken":"LF"}
 function stock(id){let k=stockBits[blades[id][0]];return tips.findIndex(t=>t[0]===(k||['F','N','B','T'][role(id)]))}
 let rivalChoice=-1
 let cup={on:false},pvp=null,me=0
@@ -1344,7 +1417,8 @@ const busy=()=>$('box').open||$('menu').open
 // Normalized model. Blade weights come from the roster. Effective radii,
 // split of mass, tip friction and heights are gameplay estimates.
 
-// [edge concentration, signed face slope, description]. Estimated profiles.
+// [edge concentration, signed face slope, description, extra weight at the rim, lower center].
+// Estimated profiles.
 const profiles={
  DranBuster:[1,.12,'Satu titik serang dominan. Puncak yang tepat memberi smash dan rekoil besar.'],
  DranStrike:[.87,.04,'Massa lebih ke pusat. Mudah dipercepat tetapi putaran cepat turun saat membentur.'],
@@ -1358,10 +1432,23 @@ const profiles={
  'Silver Wolf':[.04,0,'Tepi halus meredam rekoil sehingga lebih stabil saat disentuh dari samping.'],
  'Cobalt Dragoon':[.55,.09,'Putar kiri. Kontak lembut dengan lawan putar kanan membantu menyamakan laju tepi.'],
  'Meteor Dragoon':[.67,.13,'Putar kiri. Dapat menyamakan putaran atau bertabrakan frontal di rel.'],
- 'Impact Drake':[.78,.14,'Kontak lentur meredam pantulan dan memperkuat gesekan tepi.']
+ 'Impact Drake':[.78,.14,'Kontak lentur meredam pantulan dan memperkuat gesekan tepi.'],
+ 'Hells Nether':[.5,.04,'Lima bilah logam lebar dengan Ratchet bawaan yang tingginya bisa diatur.'],
+ 'Heavens Ring':[.17,0,'Dua belas bilah kecil membentuk cincin bulat, jadi benturan tersebar ke seluruh tepi.'],
+ 'Horus Shatter':[.14,-.12,'Bentuk payung: tiga bilah besar menurun ke tepi dan menepis serangan. Massa di tengah dan rendah.',-.07,.05],
+ 'Cyclops Eye':[.12,0,'Bentuk oval dengan tepi berat. Gaya sentrifugal menjaga putaran.',.03],
+ 'WizardArrow 2.0':[.12,0,'Dua bilah besar membulat dengan massa lebih ke luar.',.03],
+ 'KnightShield 2.0':[.26,-.05,'Enam bilah pendek dengan peredam di dalamnya.'],
+ 'L-Drago Upper':[.7,.4,'Tiga bilah naik mengangkat lawan dari bawah.'],
+ 'L-Drago Rapid':[.64,.06,'Bilah kecil di tiga tempat menghantam beruntun.'],
+ 'Draciel Shield':[.36,-.04,'Tepi bergelombang membalas serangan.'],
+ 'Valkyrie Volt':[.8,-.24,'Bilah menurun menghantam dari atas.'],
+ 'Kong Yell':[.2,-.04,'Hampir bulat, dengan lengan tebal di dua sisi.'],
+ 'Medusa Stun':[.22,-.06,'Tepi rapat dan landai membuat serangan meleset.'],
+ 'ClockMirage':[.18,0,'Hampir bulat, kontak membulat menjaga putaran. Hanya cocok dengan Ratchet 3-85, 4-55, 7-55, dan 9-65.']
 }
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v))
-// Gimmicks reported for the newer Blades (fan wikis, guides and retail copy).
+// Gimmicks of the real Blades (product pages, fan wikis, guides and retail copy).
 // The numbers are game estimates. Blades without a documented gimmick get none.
 const gimmicks={
  'Glory Valkyrie':['spring','Pegas pantul: saat beradu, pegas mendorong lawan lebih jauh.'],
@@ -1370,7 +1457,47 @@ const gimmicks={
  'Bullet Griffon':['bullets','Bullet dan Griffon bisa terbelah. Unit longgar atau tarikan String yang mentok membelah saat mendarat, kebanyakan membelah pada benturan keras pertama, unit ketat bertahan beberapa benturan. Saat terbelah, cangkang merah (Bullet) jadi gasing kecil yang terus berputar dan bisa menabrak lawan, inti hijau (Griffon) lanjut bertarung. Hanya Griffon yang dihitung poin, dan terbelah bukan Burst.'],
  'Sieg Superion':['switch','Mode mengikuti launch: tarikan kuat jadi Attack, tarikan lemah jadi Defense.'],
  'Luster Dragoon':['low','Putar kiri dan berat, untuk serangan rendah. Bit Low Cyclone 1 mm lebih rendah dari Cyclone.'],
- 'Phoenix Force':['metal','Logam di Blade, Ratchet, dan Bit: berat dan sulit Burst.']}
+ 'Phoenix Force':['metal','Logam di Blade, Ratchet, dan Bit: berat dan sulit Burst.'],
+ 'Hells Nether':['stance','Tinggi Ratchet bawaan diatur sebelum launch. NORMAL: sisi halus menepis serangan. LOW: gasing turun dan bilah atas menghantam lawan yang lebih tinggi, tetapi sisi bawah menggesek lantai sehingga putaran lebih boros.'],
+ 'Crimson Garuda':['twoface','Dua sisi: kontak dari atas menghemat putaran, kontak dari bawah membalas lawan.'],
+ 'ScorpioSpear':['spear','Saat Xtreme Dash pertama, Bit memutar Blade: dari 6 bilah bertahan menjadi 3 bilah menyerang.'],
+ 'MummyCurse':['curse','Bentuk mengikuti putaran. Cepat: bilah balasan keluar (Counter). Lambat: menutup hampir bulat (Guard).'],
+ 'SamuraiSaber':['saber','Bilah logam kecil ikut bergerak saat beradu: benturan keras jadi satu tebasan berat, benturan ringan jadi tebasan beruntun yang menggerus putaran.'],
+ 'KnightMail':['balls','Tiga bola logam bergerak naik turun dan meredam guncangan dari atas dan bawah.'],
+ 'Meteor Dragoon':['leech','Bilah karet besar. Putar kiri: saat bergesekan dengan lawan putar kanan, putaran lawan ikut terhisap.'],
+ 'KnightShield 2.0':['shield','Peredam di dalam Blade menahan guncangan, jadi gasing tidak mudah oleng.'],
+ 'Aegis Rampart':['shield','Perisai penyeimbang: gasing tidak mudah oleng saat diserang.'],
+ 'Shinobi Shuriken':['shuriken','Bilah berganti mode saat bertarung. Cepat: bilah terbuka untuk menyerang. Lambat: bilah menutup (pemicunya perkiraan game).']}
+// A change of shape: edge, slope, guard, height, Bit friction, spin cost, knock-back dealt.
+function reshape(b,[edge=0,slope=0,guard=1,height=0,grip=1,cost=1,push=1]){
+ b.edge=clamp(b.edge+edge,.04);b.slope+=slope;b.guard=(b.guard||1)*guard;b.faceHeight+=height;b.cg+=height;b.height=b.cg;b.mu*=grip;b.cost*=cost;b.push=(b.push||1)*push
+}
+// Blades that change shape in battle: both names, the shape at the launch, and the change
+// when they turn. Scorpio Spear turns on its first Xtreme Dash, the others below 55% spin.
+const forms={
+ spear:['6 BILAH','3 BILAH',[-.2,0,.88],[.42,.06,1.14]],
+ curse:['COUNTER','GUARD',[.16,0,1],[-.3,0,.84]],
+ shuriken:['BILAH TERBUKA','BILAH TERTUTUP',[.12,.1,.95,0,1,.96,1.2],[-.3,-.1,.88,0,1,.9,.83]]}
+function turnForm(b){
+ const f=forms[b.gimmick];if(!f||b.turned)return
+ b.turned=true;b.modeName=b.modeName.replace(f[0],f[1]);reshape(b,f[3]);if(b.gimmick==='spear')b.points=3
+ sfx.spring();popAt(b,f[1]+'!',b.gimmick==='spear'?'#ff6a5a':'#5fb4ff')
+}
+// Modes set by hand before a launch, first the one the part is sold with: name, change, text.
+const handModes={
+ 'Hells Nether':[['NORMAL',[-.06,0,.92],'menepis serangan'],['LOW',[.26,.3,.95,-.1,1,1.1,1.2],'menghantam dari bawah, putaran lebih boros']],
+ aT:[['ATTACK',[0,0,1,0,1,1,1.08],'menyerang'],['DEFENSE',[-.28,0,.9],'bertahan']],
+ aD:[['UPPER',[],'mengangkat lawan dari bawah'],['SMASH',[0,-.6],'menekan lawan dari atas']],
+ oP:[['BALANCE',[],'seimbang'],['ATTACK',[.1,0,1,0,1,1,1.12],'menyerang'],['DEFENSE',[-.15,0,.92],'bertahan']],
+ bOp:[['DEFENSE',[-.1,0,.93,0,.8],'bertahan di tengah'],['ATTACK',[.1,0,1,0,1.25,1,1.08],'bergerak lebih agresif']],
+ bTP:[['BIT LOW',[],'Bit rendah'],['BIT HIGH',[0,0,1,.05],'Bit tinggi, kontak dari atas']]}
+handModes.bTK=handModes.bTP
+// Every mix of the hand-set modes on this top: [name, changes, text].
+function modesOf(b){
+ const {over,assist}=b.cx||{}
+ return [blades[b.id][0],'a'+cxAssists[assist]?.[1],'o'+cxOvers[over]?.[1],'b'+tips[b.bit][0]].flatMap(k=>handModes[k]?[handModes[k]]:[])
+  .reduce((all,part)=>all.flatMap(([n,c,t])=>part.map(([m,d,u])=>[n?n+' · '+m:m,[...c,d],t?t+'; '+u:u])),[['',[],'']])
+}
 function withGimmick(name,b){
  let g=gimmicks[name];if(!g)return b
  b.gimmick=g[0];b.gimmickText=g[1]
@@ -1380,17 +1507,18 @@ function withGimmick(name,b){
  if(g[0]==='low'){b.slope=Math.max(b.slope,.18);b.faceHeight-=.03;b.cg-=.03;b.height=b.cg}
  if(g[0]==='metal')b.collar*=1.25
  if(g[0]==='barrier')b.base=b.radius
+ if(g[0]==='leech')b.grip*=1.2
  return b
 }
 // What a gimmick looks like in battle, so players can see it working.
-const gimmickTag={spring:'PEGAS',barrier:'BARRIER',rollers:'RODA BEBAS',bullets:'BULLET',switch:'MODE',tip:'UJUNG RUNCING',dual:'UPPER',low:'LOW ATTACK',metal:'METAL'}
+const gimmickTag={spring:'PEGAS',barrier:'BARRIER',rollers:'RODA BEBAS',bullets:'BULLET',switch:'MODE',tip:'UJUNG RUNCING',dual:'UPPER',low:'LOW ATTACK',metal:'METAL',stance:'NORMAL / LOW',hand:'MODE',twoface:'DUA SISI',spear:'6 / 3 BILAH',curse:'COUNTER / GUARD',saber:'SABER',balls:'BOLA LOGAM',leech:'KARET',shield:'PEREDAM',shuriken:'SHURIKEN'}
 const gimmickLabel=b=>b.modeName||(b.gimmick==='bullets'&&!b.bullets?'BULLET LEPAS':gimmickTag[b.gimmick])
 // Project mechanisms into the same tilted plane as the rotating artwork.
 function underBlade(b,r){
- const code=b.cx&&cxAssists[b.cx.assist]?.[1]
- if(!code&&b.gimmick!=='low')return
+ const code=b.cx&&cxAssists[b.cx.assist]?.[1],sunk=b.gimmick==='stance'&&b.modeName?.startsWith('LOW')
+ if(!code&&b.gimmick!=='low'&&!sunk)return
  const low=b.gimmick==='low',upper=code==='D',free=code==='F'
- const [color,n,depth,sweep]=assistPaint[code]||['#8445bc',4,7,-16]
+ const [color,n,depth,sweep]=assistPaint[code]||(sunk?['#d0243a',5,19,14]:['#8445bc',4,7,-16])
  g.save();g.scale(r/61.5,r/61.5)
  g.rotate(free?-(b.age||0)*2.3:b.rotation)
  for(let j=0;j<n;j++){
@@ -1449,12 +1577,30 @@ function gimmickArt(b,r,running=true){
   })
  }
  if(type==='switch'&&b.modeName){
-  const attack=b.modeName==='MODE ATTACK'
+  const attack=b.modeName.includes('MODE ATTACK')
   orbit(2,frame+Math.PI/2,()=>{
    line(attack?[34,-17,53,-10,65,7,45,14,34,4]:[38,-22,49,-22,55,-9,55,10,49,22,38,22],dark,3,attack?'#fa3937':'#2486ef')
    line(attack?[41,-10,57,5,44,4]:[44,-14,48,0,44,14],white,3)
   })
  }
+ if(type==='spear')orbit(b.turned?3:6,frame+.3,()=>{
+  if(b.turned){line([44,-12,56,-9,71,2,55,8,44,9],dark,3,'#e2303c');line([49,-5,64,1],white,2)}
+  else line([49,-11,58,-9,62,0,58,9,49,11],dark,2,'#d9a63a')
+ })
+ if(type==='curse'||type==='shuriken')orbit(4,frame+.4,()=>{
+  const out=running&&!b.turned?9:0
+  g.translate(out,0);line([40,-13,52,-12,59,-2,53,8,40,9],dark,2.5,type==='curse'?'#c6dc22':'#18b0a0');line([44,-7,53,-6],white,2)
+ })
+ if(type==='saber')orbit(4,frame+.7,()=>{
+  const out=8*Math.min(1,(b.saber||0)*4)
+  line([42+out,-9,57+out,-5,62+out,1,43+out,7],dark,2.5,'#dfe6ee');line([46+out,-4,57+out,-1],'#ff6a5a',2)
+ })
+ if(type==='balls')orbit(3,frame-Math.PI/6,i=>{
+  g.translate(51,b.hit>0||b.z>0?3*sin(age*40+i*2):0);hub(7.5,dark);hub(6,'#e2b23c');g.translate(-2,-2);hub(2,white)
+ })
+ if(type==='shield'&&b.hit>0)orbit(6,frame,()=>{
+  g.globalAlpha=Math.min(1,b.hit*4);line([58,-20,63,-10,64,0,63,10,58,20],'#ffe08a',4)
+ })
  if(type==='metal')orbit(3,frame+.52,()=>{
   g.translate(53,0);hub(7,dark);hub(5,'#ffe2a2')
   g.globalAlpha=.5+.5*sin(8*age);line([-9,0,9,0],white,3);line([0,-14,0,14],white,3)
@@ -1499,12 +1645,16 @@ function stepClones(dt){
   })
  }
 }
-function launchGimmick(p,pw,str=0){
+function launchGimmick(p,pw,str=0,mode=0){
+ const all=modesOf(p),[hand,changes]=all[mode|0]||all[0],form=forms[p.gimmick]
+ changes.forEach(c=>reshape(p,c));p.turned=false
+ if(form)reshape(p,form[2])
  p.modeName=''
  if(p.gimmick==='bullets')bulletFit(p,pw,str)
  if(p.gimmick==='switch'){let atk=pw>=.8;p.edge=atk?Math.min(1,p.edge+.3):Math.max(.05,p.edge-.3);if(!atk){p.grip*=.8;p.guard=.85};p.modeName=atk?'MODE ATTACK':'MODE DEFENSE'}
  if(p.gimmick==='tip'&&pw>=.85){p.mu*=.55;p.modeName='UJUNG RUNCING'}
- if(p.modeName)popAt(p,p.modeName,p.modeName==='MODE DEFENSE'?'#5fb4ff':p.modeName==='MODE ATTACK'?'#ff6a5a':'#a5fbff')
+ p.modeName=[hand,form?.[0],p.modeName].filter(Boolean).join(' · ')
+ if(p.modeName)popAt(p,p.modeName,hand?'#ffd84a':p.modeName==='MODE DEFENSE'?'#5fb4ff':p.modeName==='MODE ATTACK'?'#ff6a5a':'#a5fbff')
 }
 // ---- Custom Line (CX) ----
 // A CX top is a Lock Chip + Main Blade + Assist Blade. Expand tops (2026) use a
@@ -1517,10 +1667,10 @@ const cxSoloLocks=['Valkyrie','Emperor']
 const cxOvers=[['Break','B',3.85],['Guard','G',3.32],['Flow','F',3.58],['Peak','P',3.46],['Outer','O',3.66],['Tough','T',4.37],['Weight','W',4.6]]
 // [name, code, grams, what it does in the game]
 const cxAssists=[['Slash','S',4.65,'Tipis dan rendah, tiga bilah: serangan sedikit lebih tajam.'],['Round','R',4.67,'Cincin bulat berongga: rekoil kecil tapi mudah oleng.'],['Bumper','B',5.3,'Tepi bergelombang tebal: meredam benturan.'],['Jaggy','J',4.86,'Sembilan ujung menurun: menekan lawan ke bawah.'],['Assault','A',4.97,'Tiga kontak tebal: serangan lebih keras.'],['Heavy','H',7.97,'Berat di bawah: pusat massa lebih rendah.'],['Turn','T',5.8,'Dua mode, dipasang mode Attack.'],['Dual','D',5.84,'Mode Upper: mengangkat lawan dari bawah.'],['Free','F',5.94,'Cincin berputar bebas: meredam benturan langsung.'],['Zillion','Z',6.68,'Berat sedang.'],['Wheel','W',7.26,'Cincin tebal dan tinggi: putaran lebih awet, posisi lebih tinggi.'],['Vertical','V',5.38,''],['Knuckle','K',4.88,''],['Erase','E',6.04,''],['Odd','O',4.43,''],['Quell','Q',4.47,'Tahan serangan samping.'],['Gravity','G',11.49,'Berlogam dan berat di tepi.'],['Charge','C',5.5,'Kontak miring naik dan turun (berat est).'],['Massive','M',7.5,'Berat (est).']]
-const cxMains={Brave:31.05,Arc:29.08,Dark:30.4,Reaper:29,Brush:30.21,Blast:32.78,Flame:28.62,Eclipse:32.37,Hunt:31.35,Might:33.28,Flare:31.39,Volt:31.07,Fang:30.5,Antlers:30.5,Fort:30.5,Wriggle:30.5}
+const cxMains={Brave:31.05,Arc:29.08,Dark:30.4,Reaper:29,Brush:30.21,Blast:32.78,Flame:28.62,Eclipse:32.37,Hunt:31.35,Might:33.28,Flare:31.39,Volt:31.07,Fang:30.3,Antlers:29.3,Fort:28.9,Wriggle:29.5}
 const cxMetals={Blitz:30.32,Fortress:27.55,Rage:27.02,Delta:27.88,Whip:27.36,Tread:28.24,Force:30}
 // Retail parts of every CX entry: [Lock Chip, Over Blade code, Assist code].
-const cxStock={'Dran Brave':['Dran','','S'],'Wizard Arc':['Wizard','','R'],'Perseus Dark':['Perseus','','B'],'Pegasus Blast':['Pegasus','','A'],'Sol Eclipse':['Sol','','D'],'Wolf Hunt':['Wolf','','F'],'Phoenix Flare':['Phoenix','','Z'],'Bahamut Blitz':['Bahamut','B','K'],'Knight Fortress':['Knight','G','V'],'Ragna Rage':['Ragna','F','E'],'Unicorn Delta':['Unicorn','P','O'],'Brachio Whip':['Brachio','O','W'],'Croco Tread':['Croco','T','Q'],'Phoenix Force':['Phoenix','W','H'],'Hells Reaper':['Hells','','T'],'Fox Brush':['Fox','','J'],'Cerberus Flame':['Cerberus','','W'],'Emperor Might':['Emperor','','H']}
+const cxStock={'Dran Brave':['Dran','','S'],'Wizard Arc':['Wizard','','R'],'Perseus Dark':['Perseus','','B'],'Pegasus Blast':['Pegasus','','A'],'Sol Eclipse':['Sol','','D'],'Wolf Hunt':['Wolf','','F'],'Phoenix Flare':['Phoenix','','Z'],'Bahamut Blitz':['Bahamut','B','K'],'Knight Fortress':['Knight','G','V'],'Ragna Rage':['Ragna','F','E'],'Unicorn Delta':['Unicorn','P','O'],'Brachio Whip':['Brachio','O','W'],'Croco Tread':['Croco','T','Q'],'Phoenix Force':['Phoenix','W','H'],'Hells Reaper':['Hells','','T'],'Fox Brush':['Fox','','J'],'Cerberus Flame':['Cerberus','','W'],'Emperor Might':['Emperor','','H'],'Valkyrie Volt':['Valkyrie','','S'],'Leon Fang':['Leon','','T'],'Hornet Fort':['Hornet','','R'],'Kraken Wriggle':['Kraken','','S'],'Bucks Antlers':['Bucks','','B']}
 const isCX=id=>blades[id]?.[1]==='CX'
 const cxMain=id=>blades[id][0].split(' ').slice(1).join(' ')
 const cxExpand=id=>cxMain(id) in cxMetals
@@ -1535,9 +1685,11 @@ function cxNorm(id,cx){
 const cxName=(id,cx)=>cxLocks[cx.lock][0]+' '+cxMain(id)
 const cxCode=cx=>(cx.over>=0?cxOvers[cx.over][1]:'')+cxAssists[cx.assist][1]
 // Ratchet-integrated Blades and Bits have their own built-in ratchet (I-60 here).
-const integratedBlades=['Glory Valkyrie','Bullet Griffon','Vanish Lucifer','Bison Valor'],integratedBits=['Tr','Op']
+const integratedBlades=['Glory Valkyrie','Bullet Griffon','Vanish Lucifer','Bison Valor','Hells Nether','Jaguar Clutch','Aegis Rampart','Shinobi Shuriken'],integratedBits=['Tr','Op']
 const needsI60=(id,k)=>integratedBlades.includes(blades[id][0])||integratedBits.includes(tips[k][0])
 const fusedPair=(id,k)=>integratedBlades.includes(blades[id][0])&&integratedBits.includes(tips[k][0])
+// Clock Mirage only takes Ratchets of the simple type.
+const ratFits=(id,r)=>blades[id][0]!=='ClockMirage'||['3-85','4-55','7-55','9-65','I-60'].includes(rats[r][0])
 const ratNote=(id,k)=>integratedBlades.includes(blades[id][0])?'Terpadu di Blade':'Terpadu di Bit'
 function fixCombo(id,r,k,cx){
  // A friend with a newer version may use a part this one does not know.
@@ -1547,6 +1699,7 @@ function fixCombo(id,r,k,cx){
  if(!tips[k]||fusedPair(id,k))k=stock(id)
  let i60=rats.findIndex(x=>x[0]==='I-60')
  if(needsI60(id,k))r=i60;else if(r===i60)r=rats.findIndex(x=>x[0]==='3-60')
+ if(!ratFits(id,r))r=rats.findIndex(x=>x[0]==='9-65')
  return [id,r,k,isCX(id)?cxNorm(id,cx):null]
 }
 function applyAssist(b,cx){
@@ -1576,15 +1729,17 @@ function build(id,r,k,cx){
  let rimShare=(line==='UX'?.71:.60)+(t===2?.07:0)+(name==='WizardRod'?.035:0)
  if(name==='DranStrike')rimShare=.46
 
- let [edge,slope,profile]=profiles[name]||[[.74,.32,.18,.48][t],[.14,-.04,0,.05][t],['Tepi agresif, rekoil tinggi.','Bidang lebar meredam serangan samping.','Kontak membulat menjaga putaran.','Profil sedang memadukan dorongan dan kestabilan.'][t]]
+ let [edge,slope,profile,outer=0,low=0]=profiles[name]||[[.74,.32,.18,.48][t],[.14,-.04,0,.05][t],['Tepi agresif, rekoil tinggi.','Bidang lebar meredam serangan samping.','Kontak membulat menjaga putaran.','Profil sedang memadukan dorongan dan kestabilan.'][t]]
  let rubber=name==='Impact Drake'
+ // The weight of these Blades includes their Ratchet, which sits near the middle.
+ rimShare+=outer-(integratedBlades.includes(name)?.1:0)
  let lug=pts==='M'?.84:[.32,1.29,1.43,.98,1.32,.94,.87,.82,.74,.58][edges]
  let collar=shaft>=90?1.24:shaft? .91:1
  let mu=({A:1.36,R:.93,LR:1.04,F:1.24,E:.71,B:.53,N:.65,LF:1.31,T:1.02})[code]??[1.25,.84,.58,.97][mode]
  let rimRadius=n>=5||!n?.93:.90
  let core=pts==='M'?9.5:pts==='I'?1.5:6.5+.09*edges
  let size=diameter(name),inertia=(w*(size/5)**2*(rimShare*rimRadius**2+(1-rimShare)*.44**2)+core*.32**2+2.5*.11**2)/22
- let cg=h-(pts==='M'?.12:0)
+ let cg=h-(pts==='M'?.12:0)-low
  let imbalance=(n===1?.24:n===2?.11:.035)+(name.includes('Dragoon')?.115:0)+(edges===1?.075:0)
  let lad=code==='E'?.86:['DB','FB','B','O','LO','DS','Tr'].includes(code)?.52:.16
  let out=withGimmick(name,{size,radius:size*cm/2,slope,profile,mu,faceHeight:h,lug,collar,edges,points:n,edge,rubber,cg,mass:(w+core+2.5)/44,inertia,rimShare,imbalance,lad,height:cg,grip:rubber?1.65:name.includes('Dragoon')?1.16:1,
@@ -1598,6 +1753,11 @@ function build(id,r,k,cx){
  out.cx=cx;out.weight=w
  if(cx){out.cxName=cxName(id,cx);applyAssist(out,cx)}
  if(code==='Tr'&&!out.gimmick){out.gimmick='tip';out.gimmickText='Bit Turbo: launch kuat memunculkan ujung runcing dari tengah Bit, gerak jadi lebih tenang.'}
+ let hand=modesOf(out)
+ if(hand.length>1){
+  if(!out.gimmick)out.gimmick='hand'
+  out.gimmickText=(out.gimmickText?out.gimmickText+' ':'')+'Mode '+hand.map(m=>m[0]).join(', ').replace(/, ([^,]+)$/,' atau $1')+' dipilih di layar launch.'
+ }
  return out
 }
 $('tomenu').onclick=()=>home()
@@ -1630,8 +1790,8 @@ $('venue').onclick=()=>{
 // Strength of the COM and, if wanted, the Blade it uses.
 $('foe').onclick=()=>{
  let pick=level
- work('Pilih Lawan','<div class=stads>'+levels.map(([n,d],i)=>'<button class=stad aria-pressed='+(i===pick)+'><span><b>'+n+'</b>'+d+'</span></button>').join('')+'</div><label>Blade lawan<select id=rival>'+['Berganti tiap ronde',...blades.map(a=>a[0]+' · '+a[2]+(a[3]?' · putar kiri':''))].map((v,i)=>'<option'+(i===rivalChoice+1?' selected':'')+'>'+v+'</option>').join('')+'</select></label>','Pakai',()=>{
-  level=pick;store('beyplay-level',level);rivalChoice=$('rival').selectedIndex-1;prepare()})
+ work('Pilih Lawan','<div class=stads>'+levels.map(([n,d],i)=>'<button class=stad aria-pressed='+(i===pick)+'><span><b>'+n+'</b>'+d+'</span></button>').join('')+'</div><label>Blade lawan<select id=rival><option value=-1>Berganti tiap ronde</option>'+byLine((a,i)=>'<option value='+i+(i===rivalChoice?' selected':'')+'>'+a[0]+' · '+a[2]+(a[3]?' · putar kiri':'')+'</option>')+'</select></label>','Pakai',()=>{
+  level=pick;store('beyplay-level',level);rivalChoice=+$('rival').value;prepare()})
  let cards=[...$('info').querySelectorAll('.stad')]
  cards.forEach((b,i)=>b.onclick=()=>{pick=i;cards.forEach((c,j)=>c.setAttribute('aria-pressed',j===i));sfx.ui()})
 }
@@ -1655,7 +1815,7 @@ $('mod').onclick=()=>{
  let rr=$('rat').selectedIndex;if(rats[rr][0]==='I-60')rr=keepRat;else keepRat=rr
  let fx=fixCombo(id,rr,$('bit').selectedIndex-1,readCX());$('rat').selectedIndex=fx[1]
  if($('bit').selectedIndex&&fx[2]!==$('bit').selectedIndex-1)$('bit').selectedIndex=0
- let fused=needsI60(id,fx[2]);$('rat').disabled=fused;[...$('rat').options].forEach(o=>o.disabled=o.text==='— Terpadu')
+ let fused=needsI60(id,fx[2]);$('rat').disabled=fused;[...$('rat').options].forEach((o,i)=>o.disabled=o.text==='— Terpadu'||!ratFits(id,i))
  let b=build(id,fx[1],$('bit').selectedIndex-1,fx[3]),a=blades[b.id],k=tips[b.bit]
  let names=[a[0],fused?ratNote(b.id,b.bit):rats[b.rat][0],k[1]],ids=[b.id,b.rat,b.bit]
  $('build').innerHTML='<div class="assembly">'+names.map((name,j)=>'<button data-part="'+j+'"'+(j===1&&fused?' disabled class=fused':'')+'><span>'+['BLADE','RATCHET','BIT'][j]+(j===1&&fused?'':' ›')+'</span>'+(j===1&&fused?'<i>—</i>':'<img src="'+thumb(j,ids[j],b.cx)+'">')+'<strong>'+name+'</strong></button>').join('')+'</div><div class=head><b>'+comboName(b.id,b.rat,b.bit,b.cx)+'</b>'+kindTag(a[2])+'<span>'+b.weight.toFixed(1)+' g · putar '+(a[3]?'kiri':'kanan')+'</span></div>'+(b.gimmickText?'<span class=gim>'+ic('star')+' '+b.gimmickText+'</span>':'')
@@ -1694,9 +1854,9 @@ $('mod').onclick=()=>{
   auto.onclick=()=>{select.selectedIndex=0;refresh();back()};$('shelf').append(auto)
  }
  // The four practice tops without a real product go last.
- let order=list.map((_,i)=>i);if(j===0)order=[...order.slice(4),0,1,2,3]
+ let order=list.map((_,i)=>i);if(j===0)order.sort((a,b)=>['BX','UX','CX','SR'].indexOf(list[a][1])-['BX','UX','CX','SR'].indexOf(list[b][1])||a-b)
  order.forEach(i=>{
- let item=list[i];if(item[0]==='I-60'||j===2&&fusedPair($('blade').selectedIndex,i)||only&&item[type]!==only||!flat(item.slice(0,3).join(' ')).includes(flat(input.value)))return
+ let item=list[i];if(item[0]==='I-60'||j===1&&!ratFits($('blade').selectedIndex,i)||j===2&&fusedPair($('blade').selectedIndex,i)||only&&item[type]!==only||!flat(item.slice(0,3).join(' ')).includes(flat(input.value)))return
  let tile=document.createElement('button');tile.className='tile'+(i===selected?' chosen':'')
  tile.innerHTML='<img alt="" data-i='+i+' src="'+(thumbs[j][i]||'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=')+'">'+(j===2?item[0]+' · '+item[1]:item[0])+kindTag(item[type])
  tile.onclick=()=>{select.selectedIndex=i+(j===2?1:0);refresh();back()}
@@ -1712,7 +1872,7 @@ function prepare(){panel(false);setLock(false);cue=result=null;$('cue').classNam
 $('mod').disabled=false;
 let foe=cup.on&&cup.foe[cup.slot]
 if(foe)({id:sel,rat,bit,cx:cxSel}=myDeck[cup.slot])
-enemy=(sel+round*13)%blades.length;if(enemy===sel)enemy=(sel+1)%blades.length;
+enemy=(sel+round*31)%blades.length;if(enemy===sel)enemy=(sel+1)%blades.length;
 let meta=!foe&&!pvp&&rivalChoice<0&&comCombo();if(meta)enemy=meta[0];if(rivalChoice>=0)enemy=rivalChoice;if(foe)enemy=foe.id;state='ready';particles=[];pops=[];clones=[];touch=null;until=0;elapsed=0;
 let cs=[[sel,rat,bit,cxSel],[enemy,foe?foe.rat:meta?meta[1]:rivalChoice>=0?10:(round*7)%rats.length,foe?foe.bit:meta?meta[2]:-1,foe?foe.cx:null]]
 if(pvp){cs[me]=[sel,rat,bit,cxSel];cs[1-me]=pvp.oppCombo;let c=JSON.stringify(cs[me]);if(pvp.sent!==c){pvp.sent=c;pvp.net.send('combo',{c:cs[me]})}}
@@ -1843,9 +2003,17 @@ $('more').onclick=()=>{showDetail(document.body.classList.contains('simple'));be
 let locked=false,armedAt=0
 const goText=()=>locked?'TAHAN':'SIAP'
 function setLock(v){
- locked=v;$('rig').inert=v;for(let b of [...banks,$('rack'),$('spool')])b.disabled=v
+ locked=v;$('rig').inert=v;for(let b of [...banks,$('rack'),$('spool'),$('stance')])b.disabled=v
  document.body.classList.toggle('locked',v)
 }
+// Modes set by hand before the launch, remembered per Blade while the game is open.
+const handPick={},handMode=()=>(handPick[sel]||0)%modesOf(players[me]).length
+function showMode(){
+ const all=modesOf(players[me]),[name,,text]=all[handMode()]
+ $('stance').hidden=all.length<2;$('stance').innerHTML=(name.includes('·')?'':'Mode ')+'<b>'+name+'</b>'
+ return name+': '+text+'.'
+}
+$('stance').onclick=()=>{handPick[sel]=handMode()+1;$('hint').textContent=showMode();sfx.ui()}
 function arm(){armRig();armedAt=performance.now()}
 function lockIn(){
  if(!winding()||locked||busy())return
@@ -1858,7 +2026,7 @@ function armRig(){
   $('yaw').value=yawSet[1]=v
  }
  place=legal(place.x,place.y)
- panel(true);state='aim';cue=null;setLock(false);$('cue').className='';quality=0;skipped=false;recoilAnim=null;resetPull();chooseDrive(launcher)
+ panel(true);state='aim';cue=null;setLock(false);$('cue').className='';quality=0;skipped=false;recoilAnim=null;resetPull();chooseDrive(launcher);showMode()
  $('choices').classList.add('aim');go.textContent=goText();$('venue').disabled=true;$('mod').disabled=true;$('status').textContent=''
  beep(420)
 }
@@ -1939,7 +2107,9 @@ function comPlan(p,o){
  }
  // Attack eases off a full pull on an X-Dash, so it does not fly out by itself.
  let pw=comPower();if(smart&&a===3&&p.t===0)pw=Math.min(pw,.93)
- return {a,pw,l:smart&&stringPick.includes(''+p.t+o.t)?1:0,why}
+ // Hand-set modes: the calmest one against Attack, the sharpest against the rest.
+ let sharp=modesOf(p).map(([,c])=>c.reduce((v,x)=>v+(x[0]||0),0)),m=smart?sharp.indexOf(Math[o.t?'max':'min'](...sharp)):Math.floor(random()*sharp.length)
+ return {a,pw,l:smart&&stringPick.includes(''+p.t+o.t)?1:0,m,why}
 }
 // shots[i] is a human launch for player i, null lets COM launch.
 function start(shots=[shotSpec(),null]){resetReport();remainder=0;panel(false);
@@ -1962,7 +2132,7 @@ function start(shots=[shotSpec(),null]){resetReport();remainder=0;panel(false);
   // A launch aimed from the right side is the mirror of one from the left.
   if(i){p.x=-p.x;p.vx=-p.vx}
  }
- launchGimmick(p,pw,s?s.l:plan.l)
+ launchGimmick(p,pw,s?s.l:plan.l,s?s.m:plan.m)
  p.launchSpin=p.spin
  p.heading=atan2(p.vy,p.vx);p.vx*=p.spin/100*motion.launch;p.vy*=p.spin/100*motion.launch;p.launchTilt=angles[a]/40;if(s)p.launchTilt=p.incidence
  })
@@ -1990,7 +2160,7 @@ const guide=`<p><b>Inersia dan massa.</b> Logam tepi menambah I sebanding dengan
 const howTo='<ol class=how><li><span><b>Pilih gasing.</b> Ketuk kartu gasingmu untuk mengganti Blade, Ratchet, dan Bit, atau pakai pilihan cepat di sebelahnya.</span></li><li><span><b>Tekan MULAI, lalu atur launch.</b> Pilih gaya launch. Tanda '+ic('star')+' cocok untuk tipe gasingmu. Tidak ada batas waktu.</span></li><li><span><b>Tekan SIAP.</b> Saat hitungan berjalan, tahan tombol TAHAN agar bar tenaga naik turun.</span></li><li><span><b>Lepas saat SHOOOT!</b> Makin dekat ke puncak bar, makin cepat putarannya. Setelah itu gasing bertarung sendiri.</span></li></ol>'+
  '<h3>Raih 4 poin untuk menang</h3><div class=pts>'+[['Spin',1,'lawan berhenti'],['Burst',2,'lawan terlepas'],['Over',2,'zona merah'],['Xtreme',3,'zona emas']].map(([n,p,t])=>'<div>'+ic({Spin:'cw',Burst:'burst',Over:'over',Xtreme:'xtreme'}[n])+'<b>+'+p+'</b>'+n+'<br><small>'+t+'</small></div>').join('')+'</div>'+
  '<h3>Gaya launch</h3><table class=rows>'+[['Datar','Tegak di tengah. Aman untuk bertahan dan adu stamina.'],['Soft','Menyusuri tepi supaya benturan pertama tertunda.'],['Drop','Miring dan menghantam dari sisi lain.'],['X-Dash','Langsung ke rel hijau dan melesat. Paling kuat untuk Attack, tetapi bisa keluar sendiri.'],['Tungsten','Menempel di tepi, tertahan, lalu turun menyergap.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
- '<h3>Mengatur peluncur</h3><table class=rows>'+[['Posisi','Geser arena, atau tombol W A S D.'],['Sudut','Tarik titik di gambar: kuning untuk miring, jingga untuk menukik, biru untuk arah.'],['Winder','Tarikan lebih kuat, bar bergerak cepat. Miring sampai 40°.'],['String','Bar lebih tenang. Miring sampai 55°. Tarikan penuh dengan Blade berat bisa selip.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
+ '<h3>Mengatur peluncur</h3><table class=rows>'+[['Posisi','Geser arena, atau tombol W A S D.'],['Sudut','Tarik titik di gambar: kuning untuk miring, jingga untuk menukik, biru untuk arah.'],['Winder','Tarikan lebih kuat, bar bergerak cepat. Miring sampai 40°.'],['String','Bar lebih tenang. Miring sampai 55°. Tarikan penuh dengan Blade berat bisa selip.'],['Mode','Muncul kalau ada part yang posisinya bisa diatur, misalnya Hells Nether: NORMAL atau LOW.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
  '<h3>Membaca layar</h3><table class=rows>'+[['Bar warna','Sisa putaran dalam RPM. Panah menunjukkan arah putar.'],[ic('lock'),'Kekuatan pengunci. Jika habis, gasing Burst.'],[ic('bolt'),'Laju gerak. Dash terjadi saat Bit mengait rel hijau.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'
 function pause(help){
  let free=state==='ready'&&!pvp&&!cup.on
@@ -2168,6 +2338,8 @@ const wallMu=.12
 // stay linear, the hardest hits level off, so a Burst takes several hard hits.
 const loosen=(b,unlock)=>{let x=Math.max(0,unlock-680*b.collar*motion.lock)/(66*b.collar*motion.lock);return motion.click*(1-Math.exp(-x/motion.click))}
 function strain(b,unlock){b.wear+=loosen(b,unlock)}
+// The metal balls of Knight Mail take up part of every knock from above or below.
+const soft=b=>b.gimmick==='balls'?.5:1
 function collide(p,q,nx,ny,speed){
  const pair=[p,q],cross=p.dir!==q.dir,hard=!!(p.xt||q.xt)
  const angle=atan2(ny,nx),faces=[face(p,angle),face(q,angle+Math.PI)]
@@ -2187,16 +2359,28 @@ function collide(p,q,nx,ny,speed){
  for(let i=0;i<2;i++){
   let b=pair[i],sign=i?1:-1
   b.spin=Math.max(0,b.spin-normal*faces[i].arm/(rotor(b)*omegaScale))
-  let gd=(b.guard||1)*(b.barrier>0?.8:1)*punch[pair[1-i].t]*hold[b.t]
+  let gd=(b.guard||1)*(b.barrier>0?.8:1)*punch[pair[1-i].t]*(pair[1-i].push||1)*hold[b.t]
   b.vx+=sign*normal*nx/b.mass*gd;b.vy+=sign*normal*ny/b.mass*gd
-  b.vz=clamp(b.vz+sign*vertical/b.mass,-260,226)
+  b.vz=clamp(b.vz+sign*vertical/b.mass*soft(b),-260,226)
  }
  for(let i=0;i<2;i++){
   let b=pair[i],o=pair[1-i],os=i?-1:1
   if(b.gimmick==='spring'&&!(b.spring>0)&&normal>40){o.vx+=os*normal*.15*nx/o.mass;o.vy+=os*normal*.15*ny/o.mass;b.spring=.5;if(normal>160){say('SPRING BOUNCE!');sfx.spring();popAt(b,'SPRING!','#ffe542')}}
+  const push=k=>{o.vx+=os*normal*k*nx/o.mass;o.vy+=os*normal*k*ny/o.mass}
+  if(b.gimmick==='saber'&&normal>40){
+   b.saber=normal>160?.5:.25;if(normal>160)push(.1);else o.spin=Math.max(0,o.spin-.6)
+   popAt(b,normal>160?'TEBASAN BERAT!':'BERUNTUN!',normal>160?'#ff6a5a':'#ffd84a')
+  }
+  if(b.gimmick==='twoface'&&normal>60){
+   if(faces[i].level<faces[1-i].level){push(.12);if(normal>160)popAt(b,'BALAS!','#ff8a4a')}
+   else{b.spin+=(before[i]-b.spin)*.3;if(normal>160)popAt(b,'HEMAT PUTARAN!','#8fe3ff')}
+  }
+  if(b.gimmick==='balls'&&Math.abs(vertical)>70)popAt(b,'REDAM!','#ffd54a')
+  if(b.gimmick==='shield'&&normal>160)popAt(b,'SEIMBANG!','#ffe08a')
+  if(b.gimmick==='curse'&&normal>60&&!b.turned){push(.1);if(normal>160)popAt(b,'COUNTER!','#d6ef24')}
   // A hard hit loosens the Bullet; a normal unit splits on the first one (about 200).
   // One hit counts at most 1.2, so a tight unit always needs two or more.
-  const passive={rollers:['RODA BEBAS!','#e3edff'],metal:['LOGAM!','#ffe2a2'],low:['LOW ATTACK!','#7fe0ff'],dual:['UPPER!','#ffb347']}[b.gimmick]
+  const passive={rollers:['RODA BEBAS!','#e3edff'],metal:['LOGAM!','#ffe2a2'],low:['LOW ATTACK!','#7fe0ff'],dual:[b.slope>0?'UPPER!':'SMASH!','#ffb347'],stance:b.modeName?.startsWith('LOW')&&['LOW ATTACK!','#ff6a5a']}[b.gimmick]
   if(passive&&normal>160)popAt(b,...passive)
   if(b.bullets&&normal>120){b.bulletHit+=Math.min(1.2,normal/200);if(b.bulletHit>=b.bulletHold)splitBullets(b,'')}
  }
@@ -2210,8 +2394,8 @@ function collide(p,q,nx,ny,speed){
   b.vx-=sign*jt*ny/b.mass;b.vy+=sign*jt*nx/b.mass
   let twist=b.dir*jt*b.radius
   b.spin=clamp(b.spin-twist/(rotor(b)*omegaScale),0,Math.max(100,before[i]))
-  let down=Math.max(0,-sign*vertical),leverage=Math.max(.55,1+1.6*b.cg)
-  let tilt=(normal*leverage*(.6+.95*opp.sharp)+down*.52)/(180+360*b.spin*b.inertia/100)
+  let down=Math.max(0,-sign*vertical)*soft(b),leverage=Math.max(.55,1+1.6*b.cg)
+  let tilt=(normal*leverage*(.6+.95*opp.sharp)+down*.52)/(180+360*b.spin*b.inertia/100)*(b.gimmick==='shield'?.6:1)
   b.wobble=clamp(b.wobble+.32*tilt,0,1.4)
   let exposed=clamp((f.level-opp.level+.025)*3.5),contact=exposed*f.catch*b.lug
   let snag=contact>.32&&normal>55
@@ -2246,7 +2430,7 @@ function collide(p,q,nx,ny,speed){
  if(speed>report.peak){report.kind=kind;report.peak=speed}
  if(hard||J>550){shock={x:(p.x+q.x)/2,y:(p.y+q.y)/2,start:elapsed}}
  if(J>32){sparks((p.x+q.x)/2,(p.y+q.y)/2,Math.min(42,6+Math.floor(J/20)));if(J>250&&!testing)quake=Math.max(quake,Math.min(7,J/110));sfx.clash(J,hard||J>550)}
- if(cross&&gain>1){let w=players.indexOf(p.spin>before[0]?p:q);if(w>=0)say('TRANSFER • '+tag(w)+' +'+rpm(gain))}
+ if(cross&&gain>1){let w=players.indexOf(p.spin>before[0]?p:q);if(w>=0){say('TRANSFER • '+tag(w)+' +'+rpm(gain));if(players[w].gimmick==='leech')popAt(players[w],'HISAP SPIN!','#ff9a5a')}}
  else if(caught||J>240)say(kind+(caught?' • LUG':''))
 }
 // Units are scaled to the arena. Rotational and translational energy
@@ -2283,7 +2467,7 @@ function mesh(b,nx,ny,inner=false){
  b.angle=atan2(ny,nx);b.inner=inner;b.track=inner?87:trackX(b);b.ry=inner?87:trackY(b)
  b.x=b.track*nx;b.y=b.ry*ny
  b.rail=inner?.16:.46;b.run=0
- b.dashes++;sparks(b.x,b.y,10);sfx.rail()
+ b.dashes++;sparks(b.x,b.y,10);sfx.rail();if(b.gimmick==='spear')turnForm(b)
  return true
 }
 function alongRail(b,dt,i){
@@ -2357,8 +2541,9 @@ let [p,q]=players
 let sx=q.x-p.x,sy=q.y-p.y,exit=null
 for(let i=0;i<2;i++){
  let b=players[i]
- for(let k of ['hit','boost','lock','xt','spring','barrier'])b[k]=Math.max(0,(b[k]||0)-dt)
+ for(let k of ['hit','boost','lock','xt','spring','barrier','saber'])b[k]=Math.max(0,(b[k]||0)-dt)
  decay(b,dt)
+ if(b.spin<55&&b.gimmick!=='spear')turnForm(b)
 }
 if(p.spin<=0||q.spin<=0)return p.spin<=0&&q.spin<=0?finish(-1,0):finish(p.spin>0?0:1,1)
 for(let i=0;i<2;i++){
@@ -2434,7 +2619,7 @@ updateParticles(dt)}
 // Gimmick feedback: a label pops up over the top, so a split, a spring or a
 // barrier is easy to see.
 
-function popAt(b,text,color){if(!testing&&!pops.some(p=>p.b===b&&p.text===text&&p.t<1))pops.push({b,text,color,t:0})}
+function popAt(b,text,color){if(!testing&&!pops.some(p=>p.b===b&&p.text===text&&p.t<1))pops.push({b,text,color,t:0,up:pops.filter(p=>p.b===b&&p.t<.6).length*13})}
 function updateParticles(dt){for(let s of particles){s.life-=dt;s.x+=s.u*dt;s.y+=s.v*dt}particles=particles.filter(s=>s.life>0)
  for(let p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1.3)
 }
@@ -2564,7 +2749,7 @@ function ratchetArt(layer,b,r,z,turn=0){
  solid(layer+.1,ngon(r*.5,12),z+1*k,top+.5,c,'#10182d',null,1.4);solid(layer+.2,ngon(r*.36,10),top,top+1.5*k,d||c,'#10182d',null,1)
 }
 function bitArt(layer,b,r,z){
- let code=(tips[b.bit]||tips[0])[0],c=color(bitKeys[b.bit]||'s'),k=r/28,sharp=b.modeName==='UJUNG RUNCING'
+ let code=(tips[b.bit]||tips[0])[0],c=color(bitKeys[b.bit]||'s'),k=r/28,sharp=b.modeName?.includes('UJUNG RUNCING')
  let end=sharp?.06:['N','S','HN','GN','UN','BS','MN','DS'].includes(code)?.08:['F','LF','GF','A','LR','R','UF','FF'].includes(code)?.22:.14
  solid(layer,ngon(r*end,8),z,z+2.5*k,sharp?'#a5fbff':c,'#10182d',null,1.4)
  solid(layer+.1,ngon(r*.27,10),z+2*k,z+5.5*k,c,'#10182d',null,1.4)
@@ -2573,7 +2758,7 @@ function bitArt(layer,b,r,z){
 const frameOf=a=>(Math.floor((a||0)/tau*30)%30+30)%30
 function topArt(b,r,{turn=b.rotation||0,blur=0,ratchet=true,extra=null}={}){
  let k=r/28;bitArt(0,b,r,0);if(ratchet)ratchetArt(1,b,r,7.5*k,turn)
- bladeArt(3,b,r,14*k,{turned:frameOf(turn),blur});extra?.(k);paint3()
+ bladeArt(3,b,r,(b.gimmick==='stance'&&b.modeName?.startsWith('LOW')?10:14)*k,{turned:frameOf(turn),blur});extra?.(k);paint3()
 }
 function hangingTop(b,r,turned){
  let k=r/28;bitArt(-5,b,r,-24*k);ratchetArt(-4,b,r,-17*k,turned*tau/30);bladeArt(-2.5,b,r,-11*k,{turned,hub:false})
@@ -2711,7 +2896,7 @@ if(!ready&&Math.abs(b.x-rival.x)<54&&b.y>rival.y&&b.y-rival.y<120){x+=b.x>0?-36:
 rect(x-15,ty-7,30,13,col);poly([[x-4,ty+5],[x+4,ty+5],[x,ty+10]],col);g.fillStyle='#080d29';g.textAlign='center';g.font='8px pix';g.fillText(tag(i),Math.round(x),Math.round(ty)+4)
 })
 particles.forEach(s=>rect(320+s.x,184+s.y*.425,3,3,s.life>.17?'#fffcc1':'#ffac20'))
-for(let p of pops){let x=320+p.b.x,y=184+p.b.y*.425-58-p.t*26,s=p.t<.12?1.6-5*p.t:1
+for(let p of pops){let x=320+p.b.x,y=184+p.b.y*.425-58-p.t*26-(p.up||0),s=p.t<.12?1.6-5*p.t:1
  g.save();g.globalAlpha=Math.min(1,(1.3-p.t)/.35);g.translate(Math.round(x),Math.round(y));g.scale(s,s);g.font='11px pix';g.textAlign='center';g.lineJoin='round'
  g.lineWidth=5;g.strokeStyle='#080d29';g.strokeText(p.text,0,0);g.fillStyle=p.color;g.fillText(p.text,0,0);g.restore()}
 g.restore()
@@ -2922,17 +3107,17 @@ function clash(j,key,v){
 // Parts that come with a Blade may already be in another top of the deck. Take the
 // first free one instead, because no part may appear twice.
 function freeParts(j){
- let d=myDeck[j],free=(o,key,list,ok=()=>true)=>{if(clash(j,key,o[key]))o[key]=list.findIndex((x,i)=>ok(x)&&!clash(j,key,i))}
- free(d,'rat',rats,x=>x[0]!=='I-60');free(d,'bit',tips,x=>!integratedBits.includes(x[0]))
+ let d=myDeck[j],free=(o,key,list,ok=()=>true)=>{if(clash(j,key,o[key]))o[key]=list.findIndex((x,i)=>ok(x,i)&&!clash(j,key,i))}
+ free(d,'rat',rats,(x,i)=>x[0]!=='I-60'&&ratFits(d.id,i));free(d,'bit',tips,x=>!integratedBits.includes(x[0]))
  if(d.cx){free(d.cx,'lock',cxLocks);free(d.cx,'over',cxOvers);free(d.cx,'assist',cxAssists)}
 }
 function deckScreen(order=false){
  myDeck=myDeck.map(d=>{let [id,rat,bit,cx]=fixCombo(d.id,d.rat,d.bit,d.cx);return {id,rat,bit,cx}})
- let opt=(list,key,j,label,cur,ok=()=>true)=>list.map((x,i)=>'<option value='+i+(cur===i?' selected':'')+(clash(j,key,i)||!ok(i)?' disabled':'')+'>'+label(x)+'</option>').join('')
+ let one=(key,j,label,cur,ok=()=>true)=>(x,i)=>'<option value='+i+(cur===i?' selected':'')+(clash(j,key,i)||!ok(i)?' disabled':'')+'>'+label(x)+'</option>',opt=(list,...a)=>list.map(one(...a)).join('')
  let sel2=(j,key,name,html)=>'<select aria-label="'+name+' gasing '+(j+1)+'" data-j='+j+' data-key='+key+'>'+html+'</select>'
- let slot=(d,j)=>sel2(j,'id','Blade',opt(blades,'id',j,x=>x[0]+' · '+x[2],d.id))+
+ let slot=(d,j)=>sel2(j,'id','Blade',byLine(one('id',j,x=>x[0]+' · '+x[2],d.id)))+
   (d.cx?sel2(j,'lock','Lock Chip',opt(cxLocks,'lock',j,x=>'Lock '+x[0],d.cx.lock))+(cxExpand(d.id)?sel2(j,'over','Over Blade',opt(cxOvers,'over',j,x=>'Over '+x[1]+' · '+x[0],d.cx.over)):'')+sel2(j,'assist','Assist Blade',opt(cxAssists,'assist',j,x=>'Assist '+x[1]+' · '+x[0],d.cx.assist)):'')+
-  (needsI60(d.id,d.bit)?'<select disabled aria-label="Ratchet gasing '+(j+1)+'"><option>Ratchet: '+ratNote(d.id,d.bit).toLowerCase()+'</option></select>':sel2(j,'rat','Ratchet',opt(rats,'rat',j,x=>x[0],d.rat,i=>rats[i][0]!=='I-60')))+sel2(j,'bit','Bit',opt(tips,'bit',j,x=>x[0]+' · '+x[1],d.bit,i=>!fusedPair(d.id,i)))
+  (needsI60(d.id,d.bit)?'<select disabled aria-label="Ratchet gasing '+(j+1)+'"><option>Ratchet: '+ratNote(d.id,d.bit).toLowerCase()+'</option></select>':sel2(j,'rat','Ratchet',opt(rats,'rat',j,x=>x[0],d.rat,i=>rats[i][0]!=='I-60'&&ratFits(d.id,i))))+sel2(j,'bit','Bit',opt(tips,'bit',j,x=>x[0]+' · '+x[1],d.bit,i=>!fusedPair(d.id,i)))
  screen('<h2>'+(order?'Susun Ulang':'Deck 3on3')+'</h2><p class=lead>'+(order?'Tiga battle selesai tanpa pemenang. Skor '+points.join(' - ')+'. Atur lagi urutan gasingmu, part tidak boleh diganti.':'Pilih 3 gasing dan urutannya. Part yang sudah dipakai gasing lain tidak bisa dipilih.')+'</p><div class=slots>'+
  myDeck.map((d,j)=>'<div class=slot><div class=top><span>Gasing '+(j+1)+'</span><button data-do=move data-n='+j+' aria-label="Tukar gasing '+(j+1)+' dengan '+((j+1)%3+1)+'">'+ic('swap')+'</button></div><img alt="" src="'+thumb(0,d.id,d.cx)+'">'+(order?'<p>'+combo(d)+'</p>':slot(d,j))+'</div>').join('')+'</div>'+
  (order?'':'<details class=physics><summary>Aturan turnamen</summary><p>Spin +1, Burst +2, Over +2, Xtreme +3. Yang lebih dulu '+(format==='swiss'||format==='double'?'4 poin menang, 7 poin di '+(format==='swiss'?'Top 4':'grand final'):'4 poin menang')+'.</p><p><b>'+formats.find(x=>x[0]===format)[1]+'.</b> '+formats.find(x=>x[0]===format)[3]+'</p><p>Gasing nomor 1 lawan nomor 1, dan seterusnya. Urutan terkunci selama pertandingan. Kalau 3 battle belum cukup, urutan disusun ulang. Battle seri diulang dengan gasing yang sama.</p><p>Tiap part hanya boleh dipakai sekali dalam deck. Lock Chip Custom Line boleh dipakai lagi, kecuali Valkyrie dan Emperor. Ratchet terpadu (I-60) hanya untuk Blade atau Bit yang memilikinya.</p><p>Tahan untuk mengisi bar tenaga saat 3, 2, 1, GOOO, lalu lepas tepat saat SHOOOT!. Terlalu cepat, terlambat, atau tarikan lemah dihitung gagal launch. Dua kali gagal dalam satu battle memberi lawan 1 poin.</p><p>Mengacu pada regulasi resmi Beyblade X edisi 12, Maret 2026. Target 7 poin di babak akhir mengikuti kebiasaan turnamen komunitas. Jumlah Blader dan stadion tiap babak adalah pilihan game ini.</p></details>')+
@@ -2952,7 +3137,7 @@ function foeDeck(){
   let id=pick(blades,'id',i=>i>3&&!deck.some(d=>partKey(d.id)===partKey(i))),bit=pick(tips,'bit',i=>tips[i][2]===blades[id][2]&&!integratedBits.includes(tips[i][0]))
   let cx=null;if(isCX(id)){let free=(list,key,ok=()=>true)=>{let c=list.map((_,i)=>i).filter(i=>ok(i)&&!deck.some(d=>d.cx&&d.cx[key]===i));return c[Math.floor(random()*c.length)]}
    cx={lock:free(cxLocks,'lock',i=>!cxSoloLocks.includes(cxLocks[i][0])||!deck.some(d=>d.cx&&d.cx.lock===i)),over:cxExpand(id)?free(cxOvers,'over'):-1,assist:free(cxAssists,'assist')}}
-  let [,rat,,cx2]=fixCombo(id,pick(rats,'rat',i=>rats[i][0]!=='I-60'),bit,cx);deck.push({id,rat,bit,cx:cx2})
+  let [,rat,,cx2]=fixCombo(id,pick(rats,'rat',i=>rats[i][0]!=='I-60'&&ratFits(id,i)),bit,cx);deck.push({id,rat,bit,cx:cx2})
  }
  return shuffle(deck)
 }
@@ -3316,7 +3501,7 @@ function pvpLeave(quiet,silent){
  clearInterval(pvp.beat);pvp.net.close();({points,round,stadium}=pvp.save);pvp=null;me=0
  document.body.classList.remove('pvp');paint();if(quiet)state='end';else prepare()
 }
-function shotSpec(){return {q:quality,l:launcher,b:bank,ins:instability,dev:deviation,sk:skipped,px:place.x,py:place.y,pitch:+$('pitch').value,yaw:+$('yaw').value,lift:$('lift').selectedIndex,dive:+$('dive').value}}
+function shotSpec(){return {q:quality,l:launcher,m:handMode(),b:bank,ins:instability,dev:deviation,sk:skipped,px:place.x,py:place.y,pitch:+$('pitch').value,yaw:+$('yaw').value,lift:$('lift').selectedIndex,dive:+$('dive').value}}
 function pvpShot(spec){
  pvp.myShot={...(spec||shotSpec()),combo:[sel,rat,bit,cxSel],round}
  pvp.net.send('shot',pvp.myShot);state='wait';panel(false);resetPull();$('choices').classList.remove('aim');go.textContent='MENUNGGU';$('status').textContent='MENUNGGU LAWAN LAUNCH…'
@@ -3372,7 +3557,7 @@ function applyPenalty(side,why){
  let won=points[1-side]>=4,mine=side===me
  popup('Pelanggaran launch',(mine?'Kamu':'Lawan')+' dua kali gagal launch dalam satu battle. '+why+' '+(mine?'Lawan':'Kamu')+' mendapat +1 poin.<p>Skor '+tag(0)+' '+points[0]+' – '+points[1]+' '+tag(1)+'</p>',won?'Main lagi':'Ulangi battle',()=>{if(won){nextMatch();restart()}else prepare()})
 }
-function snap(){return {e:elapsed,p:players.map(({trail,...o})=>o),c:clones.map(({trail,...o})=>o)}}
+function snap(){return {e:elapsed,p:players.map(({trail,gimmickText,profile,assistText,...o})=>o),c:clones.map(({trail,...o})=>o)}}
 // Adopt the host's state and clock. This phone may stay up to 0.15 s ahead to
 // cover network delay, never more, so a slow host is not left behind.
 function applySnap(s,final){
