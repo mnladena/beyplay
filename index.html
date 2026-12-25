@@ -206,6 +206,12 @@ header button,#label button{white-space:nowrap}
 .modes{grid-template-columns:repeat(3,minmax(0,1fr))}.modes .mode b{font-size:clamp(12px,1.5vw,16px)}.sheet .mode{overflow:hidden;outline:none}.sheet .mode:focus-visible{outline:3px solid #fff;outline-offset:2px}.sheet .mode+.mode+.mode{--c:#b46bff}
 .code{text-align:center;font:clamp(34px,11vw,56px) head,sans-serif;letter-spacing:.2em;color:#ffd42f;margin:0}
 .join{display:flex;gap:10px;justify-content:center}.join input{width:9em;min-height:48px;text-align:center;font:22px head,sans-serif;letter-spacing:.2em;text-transform:uppercase;background:#07102a;color:#fff;border:2px solid #4a6aa0;border-radius:4px}
+/* VS Teman: your own room and the code on one side, the open rooms on the other. */
+.lobby{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.lobby .label{margin:0 0 10px}.nick{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-weight:bold}.nick small{display:block;font-weight:normal;color:#9fb3d6}
+.nick input{width:11em;min-width:0;min-height:48px;box-sizing:border-box;padding:0 12px;font:bold 16px ui,Arial,sans-serif;background:#07102a;color:#fff;border:2px solid #4a6aa0;border-radius:4px}
+#rooms{display:grid;gap:10px;color:#a9bcdf}.sheet .room{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;padding:7px 14px 7px 10px;text-align:left;color:#fff;background:#0f1934;border-color:#2a3a66}.sheet .room:hover,.sheet .room:focus-visible{border-color:#27c4ff;background:#121f42}
+.room img{grid-row:1/3;width:48px;image-rendering:pixelated}.room b,.room small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room b{align-self:end;font-size:17px}.room small{grid-area:2/2;align-self:start;font-weight:normal;color:#9fb3d6}.room em{grid-area:1/3/3/4;font:18px head,sans-serif;letter-spacing:.12em;color:#ffd42f}
+@media(min-width:640px){.lobby{grid-template:auto 1fr/repeat(2,minmax(0,1fr));column-gap:28px}.lobby section{grid-area:1/2/3/3}.lobby .join{align-self:start}}.lobby .join input{flex:1;width:auto;min-width:0}
 .pvp #venue,.pvp #study,.pvp #reset{display:none!important}
 @media(min-width:601px) and (max-width:900px){.sheet .mode{grid-template-columns:44px minmax(0,1fr);column-gap:10px;padding:12px}.mode img{width:44px}.modes .mode b{font-size:11px}}
 @media(max-width:600px){.modes{grid-template-columns:1fr}.mode img{width:52px}.sheet .mode{grid-template-columns:52px minmax(0,1fr)}}
@@ -3065,6 +3071,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1))
 let myDeck=[['DranSword','3-60','F'],['WizardRod','9-60','B'],['HellsHammer','4-80','T']].map(([b,r,t])=>({id:findId(blades,b),rat:findId(rats,r),bit:findId(tips,t)}))
 let arcadeSave=null,playing=false
 function screen(html,acts){
+ roomNet?.close();roomNet=null
  if(!M.style.getPropertyValue('--city'))M.style.setProperty('--city','url('+city.toDataURL()+')')
  M.innerHTML='<div class=sheet>'+html+'</div>';M.classList.remove('coverbg');if(!M.open)M.showModal();document.body.classList.add('inmenu');M.scrollTop=0;keys={}
  M.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{sfx.ui();acts[b.dataset.do](+b.dataset.n)})
@@ -3088,7 +3095,7 @@ function home(){
  let live=cup.go&&!cup.over
  screen('<img class=brand alt=BeyPlay src="'+$('logo').src+'"><p class=label>PILIH MODE</p><div class=modes>'+
  '<button class=mode data-do=arcade><img alt="" src="'+thumb(0,findId(blades,'DranSword'))+'"><b>'+ic('pad')+' ARCADE</b>Duel bebas lawan COM. Pilih Blade, stadion, dan lawan sesukamu.<em>Level '+levels[level][0]+' · rekor '+best+' menang</em></button>'+
- '<button class=mode data-do=cup><img alt="" src="'+thumb(0,findId(blades,'PhoenixWing'))+'"><b>'+ic('trophy')+' TOURNAMENT</b>Quick, Swiss, Liga, atau Double Elimination. Bawa 3 gasing tanpa part kembar.<em>'+(live?'Lanjutkan · '+cupLabel():formats.length+' format · 3on3 · '+trophies+' trofi')+'</em></button><button class=mode data-do=pvp><img alt="" src="'+thumb(0,findId(blades,'Cobalt Dragoon'))+'"><b>'+ic('friends')+' VS TEMAN</b>Duel dengan teman di HP masing-masing lewat kode room.<em>'+(pvp?'Room '+pvp.code+' aktif':'2 HP · 1 lawan 1 · 4 poin')+'</em></button></div>'+
+ '<button class=mode data-do=cup><img alt="" src="'+thumb(0,findId(blades,'PhoenixWing'))+'"><b>'+ic('trophy')+' TOURNAMENT</b>Quick, Swiss, Liga, atau Double Elimination. Bawa 3 gasing tanpa part kembar.<em>'+(live?'Lanjutkan · '+cupLabel():formats.length+' format · 3on3 · '+trophies+' trofi')+'</em></button><button class=mode data-do=pvp><img alt="" src="'+thumb(0,findId(blades,'Cobalt Dragoon'))+'"><b>'+ic('friends')+' VS TEMAN</b>Duel dengan teman di HP masing-masing. Pilih room di daftar atau pakai kode.<em>'+(pvp?'Room '+pvp.code+' aktif':'2 HP · 1 lawan 1 · 4 poin')+'</em></button></div>'+
  '<div class=acts>'+(playing&&['play','aim','count','wait','finish'].includes(state)?'<button class=main data-do=back>Kembali ke duel</button>':'')+'<button data-do=help>'+ic('help')+' Cara Main</button><button data-do=settings>'+ic('sliders')+' Pengaturan</button>'+(canInstall()?'<button data-do=install>'+ic('down')+' Pasang aplikasi</button>':'')+'</div>',
  {arcade:arcadeScreen,cup:()=>{pvpLeave(true);live?cup.go():formatScreen()},pvp:()=>pvp?.paired?leaveMenu():pvpScreen(),help:()=>pause(true),settings:()=>settings(home),install:installApp,back:leaveMenu})
 }
@@ -3348,7 +3355,7 @@ function reorder(){if(!cup.on){enterCup();({points,round}=cup)}cup.go=reorder;de
 // Fill in the Supabase project URL and anon (public) key to play across
 // devices. Left empty, rooms only connect tabs of the same browser.
 const SUPABASE_URL='https://dynwkreettxeanlmxlgi.supabase.co',SUPABASE_KEY='sb_publishable_nmMGSOPnavCSiakRCC5sFw_eZyxdCXh'
-const roomChars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const roomChars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',isRoom=c=>new RegExp('^['+roomChars+']{4}$').test(c)
 // This phone's name. Every message carries it, so a third phone that tries the code
 // cannot disturb a match.
 let myId=Math.random().toString(36).slice(2,9)
@@ -3357,8 +3364,14 @@ async function openNet(code){
  if(SUPABASE_URL){
   // A script tag, because some browsers remember a failed import() until the page is reloaded.
   if(!window.supabase)await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js',integrity:'sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p',crossOrigin:'anonymous',onload:ok,onerror:()=>no(Error('offline'))})))
-  let sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),ch=sb.channel('beyplay-'+code,{config:{broadcast:{self:false}}})
+  let sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),ch=sb.channel('beyplay-'+code,{config:{broadcast:{self:false}}}),hall
   ch.on('broadcast',{event:'m'},({payload})=>net.on?.(payload.t,payload.d))
+  // The room list is one more channel, on which waiting hosts are marked as present. The
+  // server takes a phone off as soon as it leaves or loses its connection. The name has
+  // five letters, so no room code can be the same.
+  if(code==='LOBBY')ch.on('presence',{event:'sync'},()=>net.rooms?.(Object.values(ch.presenceState()).flat()))
+  net.show=d=>{hall=sb.channel('beyplay-LOBBY',{config:{presence:{enabled:true}}});hall.subscribe(s=>s==='SUBSCRIBED'&&hall?.track(d))}
+  net.hide=()=>{if(hall)sb.removeChannel(hall);hall=null}
   net.close=()=>{net.on=null;sb.realtime.disconnect()}
   try{await new Promise((ok,no)=>{let t=setTimeout(()=>no(Error('timeout')),9000);ch.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(t);ok()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(t);no(Error(s))}})})}catch(e){net.close();throw e}
   net.send=(t,d)=>ch.send({type:'broadcast',event:'m',payload:{t,d:{...d,from:myId}}})
@@ -3371,19 +3384,49 @@ async function openNet(code){
 // Remembers the open room: a phone short of memory may reload the page while the player
 // sends the code in another app. Closing the tab forgets it.
 function keepRoom(v){try{v?sessionStorage.setItem('beyplay-room',JSON.stringify(v)):sessionStorage.removeItem('beyplay-room')}catch{}}
+// The name in the room list, where everybody can read it.
+let nick='';try{nick=localStorage.getItem('beyplay-name')||''}catch{}
 const warning=note=>note?'<p class=lead style="color:#ff8f8f">'+note+'</p>':''
 function pvpScreen(note=''){
  keepRoom()
- screen('<h2>VS Teman</h2><p class=lead>Main bersama teman di HP masing-masing. Satu orang membuat room, yang lain memasukkan kodenya.</p>'+warning(note)+
- '<div class=acts><button class=main data-do=make>Buat room</button></div><div class=join><input id=code maxlength=4 autocomplete=off autocapitalize=characters spellcheck=false placeholder="KODE" aria-label="Kode room"><button data-do=join>Gabung</button></div>'+
- (SUPABASE_URL?'':'<p class=lead><small>Mode uji tanpa server: room hanya menghubungkan tab di browser yang sama.</small></p>')+'<div class=acts><button data-do=menu>Menu</button></div>',
- {make:()=>hostRoom(),join:()=>joinRoom($('code').value),menu:home})
+ screen('<h2>VS Teman</h2><p class=lead>Buat room, atau pilih room temanmu di daftar. Room privat hanya bisa dimasuki dengan kode.</p>'+warning(note)+
+ '<div class=lobby><div><label class=nick><span>Nama kamu<small>Terlihat di daftar room</small></span><input id=nick maxlength=12 autocomplete=off spellcheck=false placeholder=Pemain></label><div class=acts><button class=main data-do=make>Buat room</button><button data-do=priv>Room privat</button></div></div>'+
+ '<section><p class=label>ROOM TERBUKA</p><div id=rooms aria-live=polite>'+(SUPABASE_URL?'Memuat daftar room…':'Mode uji tanpa server: room hanya menghubungkan tab di browser yang sama.')+'</div></section><div class=join><input id=code maxlength=4 autocomplete=off autocapitalize=characters spellcheck=false placeholder="KODE" aria-label="Kode room"><button data-do=join>Gabung</button></div></div><div class=acts><button data-do=menu>Menu</button></div>',
+ {make:()=>hostRoom(),priv:()=>hostRoom('',undefined,true),join:()=>joinRoom($('code').value),menu:home})
  $('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')}
  $('code').onkeydown=e=>{if(e.key==='Enter')joinRoom(e.target.value)}
+ $('nick').value=nick;$('nick').oninput=e=>store('beyplay-name',nick=e.target.value.replace(/[<>&]/g,'').trim())
+ if(SUPABASE_URL)roomList()
 }
+// Fills the list of open rooms and keeps it up to date until another screen opens.
+let roomNet=null
+async function roomList(){
+ const box=$('rooms');let net
+ try{net=await openNet('LOBBY')}catch(e){
+  if(box.isConnected){box.textContent='Daftar room belum bisa dimuat. Periksa internet.';setTimeout(()=>box.isConnected&&roomList(),3000)}
+  return
+ }
+ if(!box.isConnected)return net.close()
+ roomNet?.close();roomNet=net
+ net.rooms=all=>{
+  // Any phone can write to this list, so keep only what looks like a room and show the name as
+  // plain text. The server may need a few seconds to drop a closed room: one row per phone.
+  const open=new Map(all.filter(d=>isRoom(d.code)&&d.id!==myId).map(d=>[d.id,d]))
+  box.replaceChildren(...[...open.values()].slice(0,20).map(d=>{
+   const row=document.createElement('button'),code=d.code+'',id=blades[d.blade|0]?d.blade|0:0
+   row.className='room';row.innerHTML='<img alt="" src="'+thumb(0,id)+'"><b></b><small>'+blades[id][0]+'</small><em>'+code+'</em>'
+   row.children[1].textContent=String(d.name??'').trim().slice(0,12)||'Pemain'
+   row.onclick=()=>{sfx.ui();joinRoom(code)}
+   return row
+  }))
+  if(!open.size)box.textContent='Belum ada room yang menunggu. Daftar ini diperbarui otomatis.'
+ }
+}
+// Puts this room on the list, unless it is private or already taken.
+function showRoom(){const p=pvp;if(p.host&&!p.priv&&!p.paired)p.net.show({id:p.id,code:p.code,name:nick,blade:sel})}
 let connecting=0
 // With a note (it may be empty) this goes back to a known room and keeps trying. True once open.
-async function connect(code,host,note){
+async function connect(code,host,note,priv){
  if($('box').open){$('box').close();if(state==='end')callback?.()}
  leaveCup();pvpLeave(true)
  let mine=++connecting,stale=()=>mine!==connecting
@@ -3394,27 +3437,28 @@ async function connect(code,host,note){
   await new Promise(r=>setTimeout(r,2000));if(stale())return
  }
  if(stale())return net.close()
- pvp={code,host,net,ready:[false,false],faults:[0,0],id:myId,paired:false,seen:Date.now(),oppCombo:[3,10,-1],save:{points,round,stadium}}
- net.on=onNet;pvp.beat=setInterval(heartbeat,2500);keepRoom([code,host,myId])
+ pvp={code,host,net,priv:priv||!net.show,ready:[false,false],faults:[0,0],id:myId,paired:false,seen:Date.now(),oppCombo:[3,10,-1],save:{points,round,stadium}}
+ net.on=onNet;pvp.beat=setInterval(heartbeat,2500);keepRoom([code,host,myId,pvp.priv]);showRoom()
  return true
 }
 // Phones cut the connection of a game in the background, often without telling the game.
 // Open a new one on return; the old one stays until the new one works.
 async function renew(){
- const p=pvp;if(!p||document.hidden)return
- try{const net=await openNet(p.code);if(pvp!==p)return net.close();net.on=onNet;p.net.close();p.net=net}catch(e){setTimeout(renew,2000)}
+ const p=pvp;if(document.hidden)return
+ if(!p)return roomNet&&roomList()
+ try{const net=await openNet(p.code);if(pvp!==p)return net.close();net.on=onNet;p.net.close();p.net=net;showRoom()}catch(e){setTimeout(renew,2000)}
 }
 document.addEventListener('visibilitychange',renew)
-async function hostRoom(code,note){
+async function hostRoom(code,note,priv){
  code=code||Array.from({length:4},()=>roomChars[Math.floor(random()*roomChars.length)]).join('')
- if(!await connect(code,true,note))return
+ if(!await connect(code,true,note,priv))return
  let link=location.href.split('#')[0]+'#room='+code
- screen('<h2>'+(note===undefined?'Room siap':'Room masih terbuka')+'</h2>'+warning(note)+'<p class=lead>Minta temanmu membuka BeyPlay, pilih VS Teman, lalu masukkan kode ini:</p><p class=code>'+code+'</p><div class=acts><button data-do=share>Bagikan link</button></div><p class=lead id=wait>Menunggu teman bergabung. Setelah mengirim kode, kembali ke sini.</p><div class=acts><button data-do=cancel>Batal</button></div>',
+ screen('<h2>'+(note===undefined?'Room siap':'Room masih terbuka')+'</h2>'+warning(note)+'<p class=lead>'+(pvp.priv?'Minta temanmu membuka BeyPlay, pilih VS Teman, lalu masukkan kode ini:':'Room ini tampil di daftar room sebagai <b>'+(nick||'Pemain')+'</b>. Temanmu tinggal membuka VS Teman dan memilihnya, atau memasukkan kode ini:')+'</p><p class=code>'+code+'</p><div class=acts><button data-do=share>Bagikan link</button></div><p class=lead id=wait>Menunggu teman bergabung. Setelah mengirim kode, kembali ke sini.</p><div class=acts><button data-do=cancel>Batal</button></div>',
  {share:async()=>{try{if(navigator.share)await navigator.share({title:'BeyPlay',text:'Duel BeyPlay, kode room '+code,url:link});else{await navigator.clipboard.writeText(link);$('wait').textContent='Link disalin. Setelah mengirimnya, kembali ke sini.'}}catch{}},cancel:()=>{pvpLeave();pvpScreen()}})
 }
 async function joinRoom(code,note){
  code=(code||'').toUpperCase().trim()
- if(code.length!==4||[...code].some(c=>!roomChars.includes(c)))return pvpScreen('Kode room terdiri dari 4 huruf atau angka.')
+ if(!isRoom(code))return pvpScreen('Kode room terdiri dari 4 huruf atau angka.')
  if(!await connect(code,false,note))return
  screen('<h2>Mencari room</h2>'+warning(note)+'<p class=code>'+code+'</p><p class=lead id=wait>Menghubungi temanmu…</p><div class=acts><button data-do=cancel>Batal</button></div>',{cancel:()=>{pvpLeave();pvpScreen()}})
  // The host is often still in the app the code was sent with, so keep asking for five
@@ -3477,7 +3521,7 @@ function onNet(type,d){
 }
 function paired(){
  Object.assign(pvp,{paired:true,seen:Date.now(),ready:[false,false],faults:[0,0],sent:'',myShot:null,opShot:null,due:null,until:null,lastGo:null,lastEnd:null})
- $('box').close();points=[0,0];round=1;document.body.classList.add('pvp');pickSide()
+ pvp.net.hide?.();$('box').close();points=[0,0];round=1;document.body.classList.add('pvp');pickSide()
  leaveMenu();prepare();say('KAMU DI SISI '+(me?'KANAN':'KIRI'));beep(880,.3)
 }
 function pickSide(){me=pvp.host?pvp.hostSide:1-pvp.hostSide}
@@ -3489,9 +3533,10 @@ function nextMatch(){pvp.hostSide^=1;pickSide()
 // who left on purpose does.
 function pvpLost(msg,left){
  if(!pvp)return
- const {code,host}=pvp
+ const {code,host,priv}=pvp
  pvpLeave(false,true);$('box').close()
- if(host)hostRoom(code,msg);else if(left)pvpScreen(msg);else joinRoom(code,msg)
+ // A friend who lost the connection comes back by itself: keep the room off the list for them.
+ if(host)hostRoom(code,msg,priv||!left);else if(left)pvpScreen(msg);else joinRoom(code,msg)
 }
 // Quiet leaves happen when switching rooms or modes.
 function pvpLeave(quiet,silent){
@@ -3625,7 +3670,7 @@ let seen=0;try{seen=localStorage.getItem('beyplay-intro')}catch{}
 try{let l=localStorage.getItem('beyplay-launcher');if(l!==null)launcher=+l}catch{}
 let room=null;try{room=JSON.parse(sessionStorage.getItem('beyplay-room'))}catch{}
 if(deepRoom)joinRoom(deepRoom)
-else if(room){myId=room[2];(room[1]?hostRoom:joinRoom)(room[0],'')}
+else if(room){myId=room[2];(room[1]?hostRoom:joinRoom)(room[0],'',room[3])}
 else cover()
 </script><!--Copyright 2018 The Chakra Petch Project Authors (https://github.com/cadsondemak/Chakra-Petch)
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
