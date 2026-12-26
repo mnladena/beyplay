@@ -1114,7 +1114,8 @@ const gates=[.59,Math.PI-.59,Math.PI/2]
 let stadium=0,R=viewR
 const aspect=()=>stadium===5?35.5/43.8:1
 const trackX=b=>R-b.radius,trackY=b=>R*aspect()-b.radius
-const releaseX=()=>R-30,releaseY=()=>R*aspect()-30
+// Tops go in through the hole in the cover. On the BX-32 it is 32 cm wide, much narrower than the field.
+const releaseX=()=>stadium===1?165:R-30,releaseY=()=>stadium===1?150:R*aspect()-30
 function opening(i){
  // Chord length on the ellipse, measured parallel to its local tangent.
  let a=gates[i]
@@ -1131,12 +1132,51 @@ function gate(a,b){
 }
 const arenas=[
  ['BX-10','Xtreme',219,'#3fd52e','Bodi 43 × 44 cm · zona tempur Ø36,5 cm · mangkuk Ø21 cm.'],
- ['BX-32','Wide Xtreme',259,'#6b4bf5','Arena luas. Gasing perlu menempuh jarak lebih jauh untuk mencapai rel.'],
+ ['BX-32','Wide Xtreme',290,'#6b4bf5','Rel 48 cm dengan dua teluk di sudut depan. Kantong sudutnya ada di belakang.'],
  ['BX-37','Double Xtreme',219,'#2b9df4','Rel merah berputar di tengah dan memberi dorongan tambahan.',1],
  ['Bucket','Hasbro',174,'#cf87ff','Arena kecil tanpa rel. Hanya Spin dan Burst yang menghasilkan poin.'],
  ['BX-46','Infinity',229,'#f23fa4','Interpretasi arcade dengan dua cekungan dan jalur silang berbentuk angka delapan.',1],
  ['Hasbro','Xtreme Battle Set',219,'#7be81c','Bodi 43,8 × 35,5 cm. Zona oval diperkirakan dari proporsi bodi.',1]
 ]
+// Every rail is round, except on the BX-32: there it is a wide arc at the back with a bay in both
+// front corners and a bump between them. This is half of it, measured on photos of the real one,
+// from the back to the front middle, in % of the half width. A spline makes one closed line of it.
+const wideRail=(()=>{
+ const half=[[0,-67],[20,-66],[38,-62],[54,-54.5],[69,-45],[82,-34],[92,-20],[98,-5],[100,10],[99,25],[95,41],[88,57],[79,71],[70,78.5],[61,79.5],[53,75],[47,67.5],[41,59],[35.5,57],[24,60],[12,61.8],[0,62]]
+ const all=[...half,...half.slice(1,-1).reverse().map(([x,y])=>[-x,y])],n=all.length
+ return Array.from({length:6*n},(_,i)=>{
+  let k=i/6|0,t=i%6/6,w=[(1-t)**3,3*t**3-6*t*t+4,-3*t**3+3*t*t+3*t+1,t**3]
+  return [0,1].map(e=>w.reduce((sum,v,j)=>sum+v*all[(k+j+n-1)%n][e],0)*arenas[1][2]/600)
+ })
+})()
+// Its zones, in the order of gates: the middle of each opening on the rail and half its length.
+// The corner pockets are at the back here.
+const wideGates=[[188,-139,72],[-188,-139,72],[0,180,114]]
+// The spot of that rail nearest to a top, its number and the distance (negative outside).
+function nearRail(b){
+ let i=0,near=1e9,n=wideRail.length,best
+ for(let k=0;k<n;k++){let p=wideRail[k],d=(p[0]-b.x)**2+(p[1]-b.y)**2;if(d<near){near=d;i=k}}
+ // On the stretch before that point or the one after it
+ for(let k of [i+n-1,i]){
+  let [x,y]=wideRail[k%n],[u,v]=wideRail[(k+1)%n];u-=x;v-=y
+  let t=clamp(((b.x-x)*u+(b.y-y)*v)/(u*u+v*v)),p={i,x:x+t*u,y:y+t*v}
+  p.d=hypot(p.x-b.x,p.y-b.y)*((b.x-p.x)*v>(b.y-p.y)*u?-1:1)||1e-9
+  if(!best||Math.abs(p.d)<Math.abs(best.d))best=p
+ }
+ return best
+}
+// Where a top touches the rail: its place there, one unit inside, the direction out of the field
+// and the zone behind, if any. Nothing while it is clear of the rail.
+function wall(b){
+ if(stadium===1){
+  let {x,y,d}=nearRail(b);if(d>=b.radius)return
+  let nx=(x-b.x)/d,ny=(y-b.y)/d,r=b.radius+1
+  return {a:atan2(ny,nx),nx,ny,x:x-r*nx,y:y-r*ny,hole:wideGates.findIndex(([u,v,half])=>hypot(x-u,y-v)<=half-b.radius)}
+ }
+ let ax=trackX(b),ay=trackY(b);if(hypot(b.x/ax,b.y/ay)<=1)return
+ let a=atan2(b.y/ay,b.x/ax),nx=cos(a)/ax,ny=sin(a)/ay,m=hypot(nx,ny)
+ return {a,nx:nx/m,ny:ny/m,x:(ax-1)*cos(a),y:(ay-1)*sin(a),hole:gate(a,b)}
+}
 // Drawn after the real stadiums: a chamfered body, a bowl inside one closed toothed rail with a
 // notch at the back, and outside the rail two corner pockets (Over) and a lane along the
 // front edge (Xtreme). A top has to jump the rail to get there. Some models are black.
@@ -1144,20 +1184,33 @@ const pitDepth=12,railTop=3,railEdge=232
 const skins=[
  {rim:'#f8fcff',body:'#dfe9f4',bevel:'#c6d5e5',side:'#8aa4c2',foot:'#4d6687',wall:'#5e7b9d',pit:['#7e9aba','#93adc9','#a9bfd7'],line:'#47617f',bowl:[209,55,78,18],ridge:['#b2cbe5','#ffffff','#dceafa','#eaf4ff'],mark:'#baccdf',clip:['#1d2433','#4c5a75'],glass:'#ffffff5c'},
  {rim:'#7f8ba5',body:'#343b4a',bevel:'#272d39',side:'#171b24',foot:'#08090d',wall:'#0a0c12',pit:['#0e1118','#141822','#1b202c'],line:'#4d5871',bowl:[222,17,14,12],ridge:['#4a5468','#6c7790','#2e3543','#353d4d'],mark:'#4b566b',clip:['#0a0c11','#5f6a80'],glass:'#ffffff24'}]
+// The rail of the BX-32 on the picture, moved outward by some units
+const widePath=(out,k=viewR/arenas[1][2])=>wideRail.map(([x,y],i)=>{
+ let n=wideRail.length,[a,b]=wideRail[(i+n-1)%n],[u,v]=wideRail[(i+1)%n],d=hypot(u-a,v-b)
+ return [320+(x+out*(v-b)/d)*k,184+(y-out*(u-a)/d)*k*.425]
+})
 function zone(j){
+ if(stadium===1){
+  // From the rail to the walls of the body: two back corners and the lane between the front bays
+  let [x,y,half]=wideGates[j&2],lip=widePath(17).filter((_,i)=>hypot(wideRail[i][0]-x,wideRail[i][1]-y)<=half+(j===2?8:12))
+  let edge=j===2?[[228,257],[220,272],[420,272],[412,257]]:[[556,150],[549,122],[533,107],[505,100],[446,100]]
+  return [lip,edge].map(p=>j===1?p.map(([x,y])=>[640-x,y]):p)
+ }
  let a=j===2?gates[2]:gates[0],h=opening(j),lip=Array.from({length:21},(_,k)=>{let t=a-h+h*k/10;return [320+railEdge*cos(t),184+railEdge*.425*sin(t)]})
  let [r,l]=[lip[0],lip[20]],edge=j===2?[[l[0]-10,298],[r[0]+10,298]]:[[l[0]+13,297],[533,297],[552,290],[569,257],[565,r[1]-3]]
  return [lip,edge].map(p=>j===1?p.map(([x,y])=>[640-x,y]):p)
 }
 function paintZone(j,skin){
- let [lip,edge]=zone(j),down=(p,d)=>p.map(([x,y])=>[x,y+d]),line=(p,w,c)=>{g.beginPath();p.forEach(q=>g.lineTo(...q));g.lineWidth=w;g.strokeStyle=c;g.stroke()}
- let rim=[lip.at(-1),...edge,lip[0]],flip=j===1?-1:1,streak=p=>poly(p.map(([x,y])=>[320+x*flip,y]),skin.glass)
+ let back=stadium===1&&j<2,[lip,edge]=zone(j),down=(p,d)=>p.map(([x,y])=>[x,y+d]),line=(p,w,c)=>{g.beginPath();p.forEach(q=>g.lineTo(...q));g.lineWidth=w;g.strokeStyle=c;g.stroke()}
+ let wall=back?edge:lip,rim=[lip.at(-1),...edge,lip[0]],flip=j===1?-1:1,streak=p=>poly(p.map(([x,y])=>[320+x*flip,y]),skin.glass)
  g.save();g.beginPath();[...lip,...edge].forEach(p=>g.lineTo(...p));g.closePath();g.fillStyle=skin.pit[2];g.fill();g.clip()
- // The wall under the rail faces the player and shows how deep the zone is; its shade lies on the floor.
- poly([...lip,...down(lip,pitDepth+10).reverse()],skin.pit[1]);poly([...lip,...down(lip,pitDepth+4).reverse()],skin.pit[0]);poly([...lip,...down(lip,pitDepth).reverse()],skin.wall)
- line(down(lip,pitDepth),1,skin.line)
+ // The wall that faces the player shows how deep the zone is; its shade lies on the floor. In
+ // front that is the wall under the rail, at the back the outer one.
+ for(let [d,c] of [[pitDepth+10,skin.pit[1]],[pitDepth+4,skin.pit[0]],[pitDepth,skin.wall]])poly([...wall,...down(wall,d).reverse()],c)
+ line(down(wall,pitDepth),1,skin.line)
  // Reflections on the clear cover
  if(j===2)for(let x of [-70,-58,64])streak([[x,262],[x+(x<-60?8:3),262],[x+(x<-60?-14:-19),300],[x-22,300]])
+ else if(back){streak([[222,96],[228,96],[196,150],[190,150]]);streak([[231,96],[233,96],[201,150],[199,150]])}
  else{streak([[236,222],[242,222],[206,300],[200,300]]);streak([[245,222],[247,222],[211,300],[209,300]])}
  g.restore()
  line(rim,4,skin.side);line(rim,2.5,skin.rim)
@@ -1169,9 +1222,25 @@ function paint(){
  let ring=(r,R,z,c)=>{g.beginPath();g.ellipse(320,184-z,R,R*.425,0,gap-tau/4,tau*.75-gap);g.ellipse(320,184-z,r,r*.425,0,tau*.75-gap,gap-tau/4,true);g.closePath();g.fillStyle=c;g.fill()}
  g.save();g.translate(320,184);g.scale(1,aspect());g.translate(-320,-184)
  // Body: front wall, bright rim, flat top
- const shell=[[0,71],[142,71],[158,79],[205,85],[244,113],[258,257],[240,293],[219,302],[0,302]]
+ const shell=stadium===1?[[0,92],[205,92],[240,103],[254,126],[263,232],[250,262],[228,278],[0,278]]:[[0,71],[142,71],[158,79],[205,85],[244,113],[258,257],[240,293],[219,302],[0,302]]
  for(let [k,dy,c] of [[1.012,8,'#050918'],[1,6,skin.foot],[1,4,skin.side],[1,0,skin.rim],[.985,0,skin.body],[.955,0,skin.bevel],[.945,0,skin.body]])both(shell.map(([x,y])=>[x*k,(y-184)*k+184+dy]),c)
  if(stadium===3){disk(239,lime);disk(229,'#413464');disk(220,'#e6dff8');disk(163,'#bbaada');disk(158,'#f3ecff')}
+ else if(stadium===1){
+  // The BX-32 follows its own rail. Latches at the sides, red marks where the players launch.
+  gates.forEach((_,j)=>paintZone(j,skin))
+  let trace=(...paths)=>{g.beginPath();for(let p of paths){p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}},up=(p,z)=>p.map(([x,y])=>[x,y-z]),[inner,middle,outer]=[0,9,17].map(v=>widePath(v)),[h,sat,dim,more]=skin.bowl
+  trace(outer);g.fillStyle=skin.side;g.fill()
+  g.save();trace(inner);g.clip()
+  for(let i=250;i>0;i-=2)disk(i,`hsl(${h} ${sat}% ${dim+more*(1-i/250)}%)`)
+  ;[98,95,93,91].forEach((r,i)=>disk(r,skin.ridge[i]))
+  both([[-38,173],[-16,173],[38,195],[16,195]],skin.mark);g.restore()
+  both([[0,97],[12,97],[14,120],[0,120]],dark);both([[0,95],[11,95],[13,117],[0,117]],lime)
+  for(let z=0;z<=railTop;z++){trace(up(outer,z),up(inner,z));g.fillStyle=z<railTop?dark:lime;g.fill('evenodd')}
+  trace(up(outer,railTop+.5),up(middle,railTop+.5));g.fillStyle=light;g.fill('evenodd')
+  g.save();g.setLineDash([2,2]);trace(up(inner,railTop));g.lineWidth=3;g.strokeStyle=dark;g.stroke();g.restore()
+  for(let [x,y] of [[254,146],[260,214]]){both([[x,y],[x+9,y],[x+10,y+13],[x+1,y+13]],skin.clip[0]);both([[x+2,y+2],[x+7,y+2],[x+7,y+5],[x+2,y+5]],skin.clip[1])}
+  for(let [x,y,m] of [[163,222,1],[0,101,.8]])for(let [k,c] of [[m,'#e0344a'],[m*.45,skin.body]])both([[x-9*k,y-4*k],[x+9*k,y-4*k],[x,y+5*k]],c)
+ }
  else{
   gates.forEach((a,j)=>paintZone(j,skin))
   // Latches of the clear cover: two at the back, two on the walls between the zones
@@ -1672,10 +1741,10 @@ function apart(a,b,share){
 // One that has stopped is only shoved aside.
 // The wall for tops that cannot leave: they bounce off, also in front of a zone.
 function fence(c){
- let ax=trackX(c),ay=trackY(c),e=hypot(c.x/ax,c.y/ay);if(e<=1)return
- let nx=c.x/ax/ax,ny=c.y/ay/ay,m=hypot(nx,ny);nx/=m;ny/=m;let v=c.vx*nx+c.vy*ny
+ let w=wall(c);if(!w)return
+ let {nx,ny}=w,v=c.vx*nx+c.vy*ny
  if(v>0){c.vx-=1.6*v*nx;c.vy-=1.6*v*ny;c.spin*=1-Math.min(.06,v*.0001)}
- c.x/=e;c.y/=e
+ c.x=w.x;c.y=w.y
 }
 function stepClones(dt){
  for(const c of clones){
@@ -1829,7 +1898,7 @@ function work(title,html,ok,cb){
 $('cancel').onclick=()=>$('box').close()
 $('venue').onclick=()=>{
  let old=stadium,html=arenas.map(([code,name,r,c,desc],i)=>{
- stadium=i;paint();let view=document.createElement('canvas');view.width=360;view.height=210;view.getContext('2d').drawImage(bg,140,78,360,210,0,0,360,210);let img=view.toDataURL()
+ stadium=i;paint();let view=document.createElement('canvas');view.width=536;view.height=250;view.getContext('2d').drawImage(bg,-52,-64);let img=view.toDataURL()
  return '<button class="stad" style="--c:'+c+'" aria-pressed='+(old===i)+'><img src="'+img+'"><span><b>'+code+' · '+name+'</b>'+desc+'</span></button>'
  }).join('')
  stadium=old;paint()
@@ -1966,7 +2035,8 @@ const banks=modes.map((name,i)=>{
 })
 
 let recoilAnim=null,skipped=false,yawSet=null
-const presetYaw=i=>i===4?tungsten.yaw*bankSide(me,players[me].dir):[0,90,-29,me?-80:80][i]*players[me].dir
+// On the BX-32 an X-Dash toward the front aims for the bay. Straight on it would only graze the bump.
+const presetYaw=i=>{let dir=players[me].dir,side=bankSide(me,dir);return i===4?tungsten.yaw*side:i===3?(stadium===1&&side>0?140:80)*side:[0,90,-29][i]*dir}
 let instability=0,moving=null,tilting=null,place={x:-.47,y:.12},deviation=0
 const positions=[[-.47,.12],[-.37,-.58],[-.37,.58],[-.82,0],[-.09,0]]
 function tungstenSpot(){place=legal(tungsten.x,tungsten.y*bankSide(me,players[me].dir))}
@@ -1983,9 +2053,9 @@ $('yaw').oninput=highlight
 $('spot').onchange=()=>{
  let p=positions[$('spot').selectedIndex];if(p)place=legal(...p)
 }
-// The launch area is the hole in the stadium cover, nearly as wide as the battle
-// zone. Each player keeps to one half; the Wide stadium has three equal parts, with
-// the back one for a third player (official regulations, 12th edition).
+// The launch area is the hole in the stadium cover. Except on the BX-32 it is nearly as
+// wide as the battle zone. Each player keeps to one half; the BX-32 has three equal
+// parts, with the back one for a third player (official regulations, 12th edition).
 const area=.96
 function legal(x,y){
  // The whole top stays in its own half, so two launches never land inside each other.
@@ -2173,6 +2243,7 @@ function start(shots=[shotSpec(),null]){resetReport();remainder=0;panel(false);
  p.bank=a;p.rotation=0;p.ease=0;p.x=-dir*[54,91,120,147,147][a];p.y=dir*23
  p.vx=dir*[94,135,230,50,50][a]*k;p.vy=-dir*[31,152,126,-280,-280][a]*k
  p.vy*=p.dir
+ if(stadium===1&&a===3&&p.vy>0){p.vx=-dir*.76*p.vy;p.vy*=.65} // the same aim as presetYaw
  launchSpin(p,pw,s?s.l:plan.l,a,s?s.ins:random()*.08*(1.6-pw));p.plan=plan
  if(plan?.a===4){
   let q=bankSide(i,p.dir);placeShot(p,{x:tungsten.x,y:tungsten.y*q},angles[4],tungsten.yaw*q*tau/360,k,0,0,tungsten.dive)
@@ -2192,7 +2263,7 @@ function start(shots=[shotSpec(),null]){resetReport();remainder=0;panel(false);
  let s=shots[me];say((s.sk?'GEAR SKIP':launchers[s.l].toUpperCase())+' • '+Math.round(s.q*100)+'% • '+rpm(players[me].spin)+(players[me].modeName?' • '+players[me].modeName:'')+(players[1-me].modeName?' • '+tag(1-me)+' '+players[1-me].modeName:'')+(players[1-me].plan?(getComputedStyle($('status')).whiteSpace==='pre-line'?'\n':' • ')+tag(1-me)+' '+modes[players[1-me].bank].toUpperCase()+(players[1-me].plan.l?' STRING':'')+(players[1-me].plan.why?' • '+players[1-me].plan.why.toUpperCase():''):''));hud()
 }
 function say(s){if(testing)return;notice=s;until=elapsed+.85*motion.time}
-go.onclick=()=>{if(go.onclickBlocked){go.onclickBlocked=false;return}if(state=='ready')arm();else if(winding()){if(performance.now()-armedAt>350)lockIn()}else if(state=='play'&&!pvp)pause(false);go.blur()}
+go.onclick=e=>{if(go.onclickBlocked){go.onclickBlocked=false;return}if(state=='ready')arm();else if(winding()){/* the time of the tap, a busy phone handles it late */if(e.timeStamp-armedAt>350)lockIn()}else if(state=='play'&&!pvp)pause(false);go.blur()}
 
 function winding(){return state==='aim'}
 go.onpointerdown=e=>{go.onclickBlocked=winding()&&locked;if(winding()&&!drag&&!moving&&!firing){go.setPointerCapture(e.pointerId);startCharge()}}
@@ -2212,6 +2283,7 @@ const guide=`<p><b>Inersia dan massa.</b> Logam tepi menambah I sebanding dengan
 <p><b>Tungsten.</b> Tungsten drop launch dinamai dari blader Tungsten Rat. Mulai di sisimu dekat ujung X-Line, arahkan serong ke luar searah putaran, lalu tarik dengan hidung peluncur menukik. Gasing naik ke tepi yang tinggi, mengikuti lengkungannya, lalu turun menyergap ke tengah atau masuk rel terlambat. Arah yang melawan putaran membuatnya melambat dan berbalik. Nilai Menukik negatif mengangkat hidung: gasing melambung pendek melewati tengah.</p>`
 const howTo='<ol class=how><li><span><b>Pilih gasing.</b> Ketuk kartu gasingmu untuk mengganti Blade, Ratchet, dan Bit, atau pakai pilihan cepat di sebelahnya.</span></li><li><span><b>Tekan MULAI, lalu atur launch.</b> Pilih gaya launch. Tanda '+ic('star')+' cocok untuk tipe gasingmu. Tidak ada batas waktu.</span></li><li><span><b>Tekan SIAP.</b> Saat hitungan berjalan, tahan tombol TAHAN agar bar tenaga naik turun.</span></li><li><span><b>Lepas saat SHOOOT!</b> Makin dekat ke puncak bar, makin cepat putarannya. Setelah itu gasing bertarung sendiri.</span></li></ol>'+
  '<h3>Raih 4 poin untuk menang</h3><div class=pts>'+[['Spin',1,'lawan berhenti'],['Burst',2,'lawan terlepas'],['Over',2,'kantong sudut'],['Xtreme',3,'lajur depan']].map(([n,p,t])=>'<div>'+ic({Spin:'cw',Burst:'burst',Over:'over',Xtreme:'xtreme'}[n])+'<b>+'+p+'</b>'+n+'<br><small>'+t+'</small></div>').join('')+'</div>'+
+ '<p class=note>Di stadion BX-32 kantong sudutnya ada di belakang. Dash di sana masuk ke teluk depan, lalu terlempar menyilang arena.</p>'+
  '<h3>Gaya launch</h3><table class=rows>'+[['Datar','Tegak di tengah. Aman untuk bertahan dan adu stamina.'],['Soft','Menyusuri tepi supaya benturan pertama tertunda.'],['Drop','Miring dan menghantam dari sisi lain.'],['X-Dash','Langsung ke rel dan melesat. Paling kuat untuk Attack, tetapi bisa keluar sendiri.'],['Tungsten','Naik ke tepi searah putaran, lalu turun menyergap.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
  '<h3>Mengatur peluncur</h3><table class=rows>'+[['Posisi','Geser arena, atau tombol W A S D.'],['Sudut','Tarik titik di gambar: kuning untuk miring, jingga untuk menukik, biru untuk arah.'],['Winder','Tarikan lebih kuat, bar bergerak cepat. Miring sampai 40°.'],['String','Bar lebih tenang. Miring sampai 55°. Tarikan penuh dengan Blade berat bisa selip.'],['Mode','Muncul kalau ada part yang posisinya bisa diatur, misalnya Hells Nether: NORMAL atau LOW.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
  '<h3>Membaca layar</h3><table class=rows>'+[['Bar warna','Sisa putaran dalam RPM. Panah menunjukkan arah putar.'],[ic('lock'),'Kekuatan pengunci. Jika habis, gasing Burst.'],[ic('bolt'),'Laju gerak. Dash terjadi saat Bit mengait gigi rel.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'
@@ -2290,38 +2362,42 @@ function finishLocal(i,n,burst){
 // ---- Finish scenes ----
 // Whatever still spins rolls on after the last hit. A top that left the stadium plays its
 // way out. Over: it flips across the lip, drops into the corner pocket and rattles there
-// until it lies down. Xtreme: it flies off the front edge toward the player.
+// until it lies down. Xtreme: a hard hit throws it off the front edge toward the player, the
+// harder the farther. After a light one it only tips over the rail and stays in the front lane.
 const sceneTime=()=>result.i<0?.8:landsLater()?2.3:result.n===3&&!result.burst?1.6:1.4
-const landsLater=()=>!result.burst&&result.n===2&&result.i>=0
+const landsLater=()=>!!players[1-result.i]?.fall?.stays
 const airTime=.46,rattle=[.2,.36,.5,.62,.73,.83,.92]
 function showFinish(){
  let {i,n,burst}=result,k=i<0?0:burst?4:n
  showCue(['SERI!','SPIN FINISH!','OVER FINISH!','XTREME FINISH!','BURST FINISH!'][k],'end '+['spin','spin','over','xtreme','burst'][k])
 }
 function leave(b,n){
- let s=R/viewR,q=aspect(),side=b.x<0?-1:1,way=atan2(b.y,b.x)
- b.fall={n,side,way,t:0,x:b.x,y:b.y,z:b.z||0,lean:b.wobble*.38,size:1,knocks:0,cx:side*205*s,cy:180*q*s,floor:n===2?pitDepth*q*s:0,s}
+ // Half of all Xtreme exits are slower than 350, one in four is slower than 240.
+ let s=R/viewR,q=aspect(),side=b.x<0?-1:1,way=atan2(b.y,b.x),wide=stadium===1,stays=n===2||b.vy<240
+ let [cx,cy,floor]=n===3?[clamp(b.x/s,wide?-40:-65,wide?40:65),wide?146:217,5]:[side*(wide?203:205),wide?-160:180,pitDepth]
+ b.fall={n,side,way,stays,force:clamp((b.vy-240)/260),hop:n===2?1:.5,t:0,x:b.x,y:b.y,z:b.z||0,lean:b.wobble*.38,size:1,knocks:0,cx:cx*s,cy:cy*q*s,floor:floor*q*s,s}
 }
 function fall(b,dt){
  let f=b.fall,first=f.t<airTime,s=f.s;f.t+=dt
  let u=f.t/airTime,v=f.t-airTime
- if(f.n===3){
+ if(!f.stays){
   // Face toward the player, growing as it comes closer, then down past the edge.
-  b.x=f.x*(1+.12*u);b.y=f.y+110*s*u;b.z=f.z+(400*f.t-560*f.t*f.t)*s
-  f.size=1+.8*u;f.lean=.3+.75*Math.min(1,u);f.way=tau/4+.8*sin(9*f.t)*b.dir;return
+  let k=f.force
+  b.x=f.x*(1+.12*u);b.y=f.y+(80+30*k)*s*u;b.z=f.z+((230+170*k)*f.t-560*f.t*f.t)*s
+  f.size=1+(.15+.65*k)*u;f.lean=.3+.75*Math.min(1,u);f.way=tau/4+.8*sin(9*f.t)*b.dir;return
  }
  let a=atan2(f.cy,f.cx),turnBack=a-b.dir*(6*Math.max(0,v)-1.6*Math.max(0,v)**2),far=9*s*Math.exp(-1.1*Math.max(0,v))
  let x=f.cx+far*cos(turnBack),y=f.cy+far*sin(turnBack)*aspect()
  if(u<1){
-  b.x=f.x+(x-f.x)*u;b.y=f.y+(y-f.y)*u;b.z=f.z*(1-u)-f.floor*u+140*s*u*(1-u)
-  f.lean=.2+1.05*sin(u*Math.PI);f.way+=dt*5*b.dir;return
+  b.x=f.x+(x-f.x)*u;b.y=f.y+(y-f.y)*u;b.z=f.z*(1-u)-f.floor*u+140*f.hop*s*u*(1-u)
+  f.lean=.2+1.05*f.hop*sin(u*Math.PI);f.way+=dt*5*b.dir;return
  }
  b.x=x;b.y=y;b.z=-f.floor+Math.abs(sin(10*v))*11*s*Math.exp(-5*v)
  // The sway below adds up to 24 radians, so it comes to rest with its face to the player.
- if(first){f.way=tau/4+.5*f.side-24*b.dir;quake=8;buzz([60,30,30]);sfx.wall(600);sparks(b.x,b.y,26);showFinish()}
+ if(first){f.way=tau/4+.5*f.side-24*b.dir;quake=8*f.hop;buzz([60,30,30]);sfx.wall(600*f.hop);sparks(b.x,b.y,26*f.hop);showFinish()}
  if(v>rattle[f.knocks]){sfx.wall(150-15*f.knocks++)}
  let still=v>1.35;b.spin=still?0:b.spin*Math.exp(-2.4*dt)
- f.lean=.2+.6*Math.min(1,v/1.35)**1.4;if(!still)f.way+=dt*(9+13*v)*b.dir
+ f.lean=.2+(.1+.5*f.hop)*Math.min(1,v/1.35)**1.4;if(!still)f.way+=dt*(9+13*v)*b.dir
 }
 function playOut(dt){
  let loser=players[1-result.i],live=[...players,...clones].filter(b=>b!==loser&&b.spin>0)
@@ -2330,7 +2406,8 @@ function playOut(dt){
  dt*=motion.time
  for(let b of live){b.xt=Math.max(0,(b.xt||0)-dt);travel(b,dt);fence(b)}
  live.forEach((a,k)=>{for(let b of live.slice(k+1)){let hit=apart(a,b,.5);if(hit?.[2]>0){let [x,y,c]=hit;a.vx-=c*x;a.vy-=c*y;b.vx+=c*x;b.vy+=c*y}}
-  if(loser&&!loser.fall&&!result.burst)apart(a,loser,1)})
+  // Between the wall and the fallen top there may be no room: then the fallen one is shoved aside.
+  if(loser&&!loser.fall&&!result.burst&&apart(a,loser,1)){fence(a);apart(a,loser,0);fence(loser);apart(a,loser,1)}})
 }
 // The zone a top left through lights up, and the camera moves in on the pocket.
 function litZone({n,side,t}){
@@ -2338,18 +2415,21 @@ function litZone({n,side,t}){
  g.save();g.translate(320,184);g.scale(1,aspect());g.translate(-320,-184);g.globalAlpha=.7*Math.exp(-1.7*t)*(.65+.35*cos(t*16))
  poly([...lip,...edge],n===3?'#ffd42f':'#ff4262');g.restore()
 }
-// The numbers of the HUD lie over the top of the picture, hence the shade there.
-function closeUp({n,side},after){
- if(n!==2||calm.matches)return
- if(after){let d=g.createLinearGradient(0,0,0,130);d.addColorStop(0,'#060a1ef0');d.addColorStop(.45,'#060a1eb8');d.addColorStop(1,'#060a1e00');g.setTransform(1,0,0,1,0,0);g.globalAlpha=Math.min(1,delay/.4);g.fillStyle=d;g.fillRect(0,0,640,130);g.globalAlpha=1;return}
+// The numbers of the HUD lie over the top of the picture, hence the shade there. Above a pocket
+// at the back is dark sky, but there the lower edge of the picture cuts through the bowl.
+function closeUp({n,side,stays},after){
+ if(!stays||calm.matches)return
+ let back=stadium===1&&n===2
+ if(after){let d=back?g.createLinearGradient(0,320,0,190):g.createLinearGradient(0,0,0,130);d.addColorStop(0,back?'#060a1e':'#060a1ef0');d.addColorStop(.45,'#060a1eb8');d.addColorStop(1,'#060a1e00');g.setTransform(1,0,0,1,0,0);g.globalAlpha=Math.min(1,delay/.4);g.fillStyle=d;g.fillRect(0,back?190:0,640,130);g.globalAlpha=1;return}
  // From where the pocket is to a spot nearer the middle. The edges of the picture stay outside.
- let e=1-(1-Math.min(1,delay/.5))**3,k=1+.7*e,x=320+side*204*arenaWidth(),y=184+82*aspect()
- g.translate(x+(320+side*120-x)*e,y+(230-y)*e);g.scale(k,k);g.translate(-x,-y)
+ let e=1-(1-Math.min(1,delay/.5))**3,k=1+.7*e;if(n===3){g.translate(320,320);g.scale(k,k);g.translate(-320,-320);return}
+ let x=320+side*(back?187:204)*arenaWidth(),y=back?118:184+82*aspect()
+ g.translate(x+(320+side*120-x)*e,y+((back?176:230)-y)*e);g.scale(k,k);g.translate(-x,-y)
 }
 // What happened, the score so far, and the numbers for whoever wants them.
 function verdict(i,n,burst,tie,rival){
  let loser=i===me?'Gasing lawan':'Gasingmu',name=k=>k===me?'Kamu':rival
- let [title,text]=tie?['Seri','Kedua gasing selesai bersamaan. Ronde ini diulang.']:burst?['Burst Finish',loser+' terlepas saat berbenturan.']:[,['Spin Finish',loser+' berhenti berputar lebih dulu.'],['Over Finish',loser+' jatuh ke kantong sudut.'],['Xtreme Finish',loser+' terlempar lewat lajur depan.']][n]
+ let [title,text]=tie?['Seri','Kedua gasing selesai bersamaan. Ronde ini diulang.']:burst?['Burst Finish',loser+' terlepas saat berbenturan.']:[,['Spin Finish',loser+' berhenti berputar lebih dulu.'],['Over Finish',loser+' jatuh ke kantong sudut.'],['Xtreme Finish',loser+' keluar lewat lajur depan.']][n]
  let pips=k=>'<div class="pips'+(k===me?'':' foe')+'">'+Array.from({length:goal()},(_,j)=>'<s class='+(j<points[k]?'on':'off')+'></s>').join('')+'</div>'
  return '<div class="verdict '+(tie?'':i===me?'good':'bad')+'"><b>+'+(tie?0:n)+'</b><span><strong>'+(tie?'':ic(burst?'burst':['','cw','over','xtreme'][n]))+' '+title+'</strong>'+text+'</span></div>'+
  '<div class=tally><u>'+name(0)+'</u><u></u><u>'+name(1)+'</u><b>'+points[0]+'</b><i>–</i><b>'+points[1]+'</b>'+pips(0)+'<u></u>'+pips(1)+'</div>'+
@@ -2581,8 +2661,9 @@ function mesh(b,nx,ny,inner=false){
  if(w<=0)return false
  b.orbitSpeed=u;b.railDir=sign;b.vx=u*tx;b.vy=u*ty
  b.angle=atan2(ny,nx);b.inner=inner;b.track=inner?87:trackX(b);b.ry=inner?87:trackY(b)
- b.x=b.track*nx;b.y=b.ry*ny
- b.rail=inner?.16:.46;b.run=0
+ // On the BX-32 it already is there, one unit inside.
+ if(stadium===1){b.x+=nx;b.y+=ny}else{b.x=b.track*nx;b.y=b.ry*ny}
+ b.rail=inner?.16:stadium===1?2:.46;b.run=0
  b.dashes++;sparks(b.x,b.y,10);sfx.rail();if(b.gimmick==='spear')turnForm(b)
  return true
 }
@@ -2595,17 +2676,27 @@ function alongRail(b,dt,i){
  let impulse=slip*(1-Math.exp(-dt*(34+9*b.mu)))/(1/b.mass+r*r/I)
  b.spin=Math.max(0,b.spin-impulse*r/motion.rail/(omegaScale*I))
  let v=b.orbitSpeed+=impulse/b.mass
- b.angle+=dt*v*b.railDir/hypot(radius*sin(b.angle),b.ry*cos(b.angle));b.rail=Math.max(0,b.rail-dt)
- b.run+=Math.abs(v)*dt/radius
- let nx=cos(b.angle),ny=sin(b.angle)
- b.x=radius*nx;b.y=b.ry*ny
- let norm=hypot(nx/radius,ny/b.ry)
- nx/=radius*norm;ny/=b.ry*norm
+ b.rail=Math.max(0,b.rail-dt);b.run+=Math.abs(v)*dt/radius
+ let nx,ny,off=false
+ if(stadium===1){
+  // One step straight on, then back to the rail. At the ends of the front bump the rail bends
+  // away from the top: there the gear lets go and the top shoots on across the field.
+  let side=()=>{let {x,y,d}=nearRail(b);nx=(x-b.x)/d;ny=(y-b.y)/d;return [x,y,d]}
+  side();b.x-=ny*v*b.railDir*dt;b.y+=nx*v*b.railDir*dt
+  let old=[nx,ny],[x,y,d]=side();off=d-b.radius>.002*(v*dt)**2||b.run>.12&&v<380
+  if(off)[nx,ny]=old;else{b.x=x-nx*b.radius;b.y=y-ny*b.radius}
+ }else{
+  b.angle+=dt*v*b.railDir/hypot(radius*sin(b.angle),b.ry*cos(b.angle))
+  nx=cos(b.angle);ny=sin(b.angle)
+  b.x=radius*nx;b.y=b.ry*ny
+  let norm=hypot(nx/radius,ny/b.ry)
+  nx/=radius*norm;ny/=b.ry*norm
+ }
  b.vx=-ny*v*b.railDir;b.vy=nx*v*b.railDir
- let notch=!b.inner&&stadium!==4&&ny<-.966&&b.run>.17
+ let notch=!b.inner&&stadium!==1&&stadium!==4&&ny<-.966&&b.run>.17
  let bend=stadium===4&&Math.abs(nx)>.95&&b.run>.45
- if(b.rail===0||notch||bend||b.run>[1.85,2.05,1.82,0,1.68,1.78][stadium]||b.wobble>.65){
-  let tangent=notch?.04:b.inner?.54:bend?-.34:stadium===1?.38:.24
+ if(b.rail===0||notch||off||bend||b.run>[1.85,99,1.82,0,1.68,1.78][stadium]||b.wobble>.65){
+  let tangent=stadium===1?1:notch?.04:b.inner?.54:bend?-.34:.24
   let inward=Math.sqrt(1-tangent*tangent),exit=Math.abs(v)*(notch?motion.notch:.95)
   b.vx=(-nx*inward-ny*tangent*b.railDir)*exit
   b.vy=(-ny*inward+nx*tangent*b.railDir)*exit
@@ -2630,7 +2721,7 @@ function bowl(b,dt){
   ax=-k*x*(1.5*(x/R)**2-.32)+bend*y
   ay=-k*y*(1.28+.4*Math.cos(2*Math.PI*x/R))
  }
- b.vx+=ax*dt;b.vy+=ay*dt/aspect()**2
+ b.vx+=ax*dt;b.vy+=ay*dt/(stadium===1?.82:aspect())**2
  // Tip slip on the slope. The tangential impulse draws work from spin.
  let w=omegaScale*b.spin,I=rotor(b),t=[4.1,.42,.24,2.25][b.mode]*b.accel*motion.drive
  let offset=t*(.19+rho+.84*b.wobble)
@@ -2679,16 +2770,13 @@ for(let i=0;i<2;i++){
  if(stadium===2&&Math.abs(r-87)<5&&engage&&Math.abs(d)<.5*hypot(b.vx,b.vy)&&Math.cos(2*(atan2(ny,nx)-elapsed*2))>0){
   if(mesh(b,nx,ny,true))continue
  }
- let ax=trackX(b),ay=trackY(b)
- if(hypot(b.x/ax,b.y/ay)>1){
-  let a=atan2(b.y/ay,b.x/ax),hole=gate(a,b)
-  nx=cos(a)/ax;ny=sin(a)/ay
-  let m=hypot(nx,ny);nx/=m;ny/=m
+ let edge=wall(b)
+ if(edge){
+  let {a,hole}=edge;({nx,ny}=edge)
   d=b.vx*nx+b.vy*ny
   if(stadium!==3&&hole>=0&&((b.hit&&d>65*motion.ko)||d>340*motion.ko*(b.hit?1:motion.lip)||d>220*motion.ko&&b.wobble>.39)){exit=exit?[-1,0]:[1-i,hole===2?3:2];continue}
-  let inc=d/(hypot(b.vx,b.vy)||1)
+  let inc=d/(hypot(b.vx,b.vy)||1);b.x=edge.x;b.y=edge.y
   if(stadium!==3&&engage&&inc>=motion.skid&&inc<=motion.slam&&mesh(b,cos(a),sin(a)))continue
-  b.x=(ax-1)*cos(a);b.y=(ay-1)*sin(a)
   if(d>0){
    // A top thrown into the wall after a hit takes a second impulse Jw = (1+e)·m·d.
    // The spinning rim slides on the wall, so friction (μ·Jw at the rim radius)
@@ -2718,7 +2806,7 @@ for(let b of players){
 
 // Move the shared contact point inward just enough for both hit discs.
 let factor=1
-for(let b of players){
+if(stadium!==1)for(let b of players){
  let off=(b===p?-1:1)*(b.radius+.24)
  let x=mx/trackX(b),y=my/trackY(b),u=off*nx/trackX(b),v=off*ny/trackY(b)
  let aa=x*x+y*y,bb=x*u+y*v,cc=u*u+v*v-1
@@ -2727,6 +2815,7 @@ for(let b of players){
 mx*=factor;my*=factor
 p.x=mx-(p.radius+.24)*nx;p.y=my-(p.radius+.24)*ny
 q.x=mx+(q.radius+.24)*nx;q.y=my+(q.radius+.24)*ny
+if(stadium===1)for(let b of [p,q,p]){let w=wall(b);if(w){let u=w.x-b.x,v=w.y-b.y;for(let c of players){c.x+=u;c.y+=v}}}
 if(impact>0)collide(p,q,nx,ny,impact)
 if(p.wear>=100&&q.wear>=100||p.wear<100&&q.wear<100&&p.spin<=0&&q.spin<=0)return finish(-1,0)
 let loser=p.wear>=100||q.wear>=100?(p.wear>q.wear?0:1):p.spin<=0||q.spin<=0?(p.spin<q.spin?0:1):-1;
@@ -2962,7 +3051,7 @@ for(let c of clones){let x=320+c.x,y=184+c.y*.425,sz=c.radius*2*128/123,h=sz*.42
  bladeArt(1,part,r,8*k,{turned:frameOf(c.rotation)});paint3()}])}
 players.forEach((b,i)=>{
 let lost=!!result&&result.i!==i,f=lost?Math.min(1,delay/.8):0,out=b.fall
-let x=320+b.x,y=184+b.y*.425,sz=b.radius*2*128/123,h=sz*.425,over=out&&hypot(b.x,b.y/aspect())>R,col=i?'#ff405e':'#04bdee',sign=i?1:-1;
+let x=320+b.x,y=184+b.y*.425,sz=b.radius*2*128/123,h=sz*.425,over=out&&(stadium===1?nearRail(b).d<0:hypot(b.x,b.y/aspect())>R),col=i?'#ff405e':'#04bdee',sign=i?1:-1;
 if(winding())return;
 if(!i&&shock){
  let life=(elapsed-shock.start+(state==='finish'?delay:0))/.38
@@ -2971,7 +3060,11 @@ if(!i&&shock){
  for(let j=0;j<26;j++){let a=j*tau/26,r=25+life*74;poly([[cos(a)*r,sin(a)*r*.5],[cos(a+.07)*r,sin(a+.07)*r*.5],[cos(a)*(r+32),sin(a)*(r+32)*.5]],j%2?'#007af3':'#ffb600')}
  g.restore()
  }}
-if(b.rail>0)for(let j=0;j<16;j++){
+if(b.rail>0&&stadium===1){
+ let {i}=nearRail(b),n=wideRail.length,[u,v]=[0,17].map(out=>widePath(out,1))
+ for(let j=0;j<16;j++){let k=(i-b.railDir*j+n)%n,l=(k+1)%n;poly([u[k],u[l],v[l],v[k]].map(([x,y])=>[x,y-railTop*R/viewR]),j<5?'#fff':shade(arenas[1][3],.6))}
+}
+else if(b.rail>0)for(let j=0;j<16;j++){
  let a=b.angle-b.railDir*j*.041
  g.save();g.translate(320,184);g.scale(1,aspect());g.translate(-320,-184)
  g.translate(0,b.inner?0:-railTop*R/viewR);arc((b.inner?82:219)*R/viewR,(b.inner?92:railEdge)*R/viewR,a,a+.045,j<5?'#fff':shade(b.inner?'#ff5a6e':arenas[stadium][3],.6));g.restore()
@@ -2985,7 +3078,7 @@ if(b.xt){
  }
  for(let k=0;k<16;k++){let a=k*tau/16+time*15;rect(x+30*cos(a),y+14*sin(a),5,2,k%2?'#fff':'#275aff')}
 }
-if(!over||out.n===2)oval(x,y+h*.34+(over?out.floor:0),sz*.44,h*.22,'#050c29af')
+if(!over||out.stays)oval(x,y+h*.34+(over?out.floor:0),sz*.44,h*.22,'#050c29af')
 tops.push([b.y,()=>{
 // The axis leans with the wobble and precesses; the launch tilt fades after landing.
 let set=ready?0:(b.incidence||0)*.5*Math.exp(-Math.max(0,elapsed-.26)*1.6),lx=ready?0:b.wobble*.38*cos(b.sway)+set*cos(b.heading),ly=ready?.2:b.wobble*.38*sin(b.sway)+set*sin(b.heading)
@@ -3001,7 +3094,7 @@ if(lost&&result.burst){
  }
  return
 }
-if(out){g.save();if(out.n===3)g.globalAlpha=clamp(2.6-1.4*out.t/airTime);g.translate(x,foot);g.scale(out.size,out.size);g.translate(-x,-foot)}
+if(out){g.save();if(!out.stays)g.globalAlpha=clamp(2.6-1.4*out.t/airTime);g.translate(x,foot);g.scale(out.size,out.size);g.translate(-x,-foot)}
 leanView(x,foot,lean,way)
 if(!lost||out)for(let j=0;j<5;j++){let ofs=b.rotation+j*1.26,w=r*1.16;for(let k=0;k<Math.round(b.spin*.18);k++){let a=ofs+b.dir*k*.042,[u,v]=spot3(w*cos(a),w*sin(a),17*k3);rect(u,v,3,1,k>12?'#fff':col)}}
 topArt(b,r,{blur:lost&&!out?0:clamp((b.spin*rpmPerSpin-1800)/9000)*.75,extra:k=>{
@@ -3066,7 +3159,7 @@ function flight(arena,preset,bit,power){
  return {p,path,time:report.first,hit:report.speed,mu:p.mu}
 }
 function plot(lines){
- let colors=['#45ebff','#ffce52','#ff719a','#ade479','#aa91ff']
+ let colors=['#45ebff','#ffce52','#ff719a','#ade479','#aa91ff','#dbe6f7']
  return '<svg viewBox="0 0 460 192" role="img" aria-label="Lintasan P1 dari titik putih sampai kontak pertama atau empat detik"><circle cx="112" cy="96" r="87" fill="#112446" stroke="#4c689b" stroke-width="3"/><circle cx="112" cy="96" r="48" fill="none" stroke="#39557b"/>'+lines.map(([name,{path}],i)=>{
  let pts=path.map(([x,y])=>[112+x*87,96+y*87]),[x,y]=pts[0],last=pts.at(-1)
  return '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="2" opacity=".9"/><circle cx="'+x+'" cy="'+y+'" fill="white" r="3"/><circle cx="'+last[0]+'" cy="'+last[1]+'" fill="'+colors[i]+'" r="4"/><text x="226" y="'+(32+i*31)+'" fill="'+colors[i]+'" font-size="18" font-weight="bold">━ '+name+'</text>'
@@ -3129,7 +3222,7 @@ function compareTab(tab,power){
  heads=[tabNames[tab],tab===1?'Gigi':tab===3?'Lereng':'Sudut','Keluar rel','Kontak','Waktu']
  rows=items.map(([name,b],i)=>[name,tab===1?b.p.teeth+'T':tab===3?slopes[i]:angles[i]+'°',num(b.p.peakExit),num(b.hit),b.time==null?'—':b.time.toFixed(2)+' s'])
  note='DranSword 3-60 melawan WizardRod 3-60B. Titik putih menandai awal. Lintasan dinormalisasi terhadap radius arena dan berhenti saat kontak pertama, keluar arena, atau 4 detik. Tanda — berarti peristiwa belum terjadi.'
- explain=tab===1?'X-Dash di BX-10. Gesekan Bit mengubah selip menjadi gerak orbit dan juga mengerem laju. Saat gigi mengait, kecepatan mendekati ω × radius gigi. Accel 16T lebih cepat tetapi menguras spin. Rush 10T lebih hemat. Kontak mengukur laju saling mendekat, sehingga dapat melampaui laju keluar rel.':tab===3?'X-Dash dengan Flat. Indeks lereng lebih besar memberi tarikan ke tengah lebih kuat pada jarak setara. BX-32 lebih lebar dan landai. Lekukan BX-10 membelokkan Dash ke pusat. BX-37 menambah rel bergerak. BX-46 memakai dua cekungan. Bucket tanpa rel.':'Flat di BX-10. Datar dilepas dekat pusat. Soft mengikuti tepi untuk menunda kontak. Drop mengubah tinggi sisi yang menghantam. X-Dash dilepas dekat rel dan mengarah keluar. Tungsten naik ke tepi searah putaran, lalu turun menyilang. Lihat pengaruh tenaga pada waktu kontak. Preset tersedia setelah menekan Mulai dengan Winder.'
+ explain=tab===1?'X-Dash di BX-10. Gesekan Bit mengubah selip menjadi gerak orbit dan juga mengerem laju. Saat gigi mengait, kecepatan mendekati ω × radius gigi. Accel 16T lebih cepat tetapi menguras spin. Rush 10T lebih hemat. Kontak mengukur laju saling mendekat, sehingga dapat melampaui laju keluar rel.':tab===3?'X-Dash dengan Flat. Indeks lereng lebih besar memberi tarikan ke tengah lebih kuat pada jarak setara. BX-32 lebih lebar dan landai, dan relnya mengikuti dua teluk di sudut depan: di ujung tonjolan tengah Dash terlempar menyilang arena. Lekukan BX-10 membelokkan Dash ke pusat. BX-37 menambah rel bergerak. BX-46 memakai dua cekungan. Bucket tanpa rel.':'Flat di BX-10. Datar dilepas dekat pusat. Soft mengikuti tepi untuk menunda kontak. Drop mengubah tinggi sisi yang menghantam. X-Dash dilepas dekat rel dan mengarah keluar. Tungsten naik ke tepi searah putaran, lalu turun menyilang. Lihat pengaruh tenaga pada waktu kontak. Preset tersedia setelah menekan Mulai dengan Winder.'
  }
  return '<h3>'+title+'</h3>'+graph+'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>'+explain+'</p><p class="note">'+note+'</p><small>Kecepatan dalam unit game per detik. Angka memakai model simulasi, bukan hasil ukur produk.</small>'
  }finally{[players,state,stadium,R,elapsed,report,shock]=saved;testing=false}
