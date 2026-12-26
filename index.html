@@ -1867,7 +1867,7 @@ function build(id,r,k,cx){
  attack:mass*(1.07-Math.min(n,10)*.012)*(1+h*.29)*(1+.03*Math.cos(edges)),
  recoil:(mode===1?.84:1)*(1+cg*.46)/mass,
  risk:(shaft?shaft>=90?.84:1.09:1)*(1+h*.84)*(1.1-edges*.032),
- teeth:gear||12,gear:gr,cdFactor:mode===3?.82:1,mode})
+ teeth:gear||12,gear:gr,reach:gr*(/^G./.test(code)?1.5:1),cdFactor:mode===3?.82:1,mode})
  out.cx=cx;out.weight=w
  if(cx){out.cxName=cxName(id,cx);applyAssist(out,cx)}
  if(code==='Tr'&&!out.gimmick){out.gimmick='tip';out.gimmickText='Bit Turbo: launch kuat memunculkan ujung runcing dari tengah Bit, gerak jadi lebih tenang.'}
@@ -1886,7 +1886,7 @@ function setup(){
  $('foe').innerHTML=ic('foe')+'<small>Lawan</small>COM '+levels[level][0]+(rivalChoice>=0?' · '+blades[rivalChoice][0]:'')
  $('hint').textContent=''
  // The launch that suits this type best, the one the COM would start from.
- banks.forEach((b,i)=>{b.classList.toggle('best',i===[3,0,0,1][p.t]);b.title=b.classList.contains('best')?'Cocok untuk tipe '+blades[p.id][2]:''})
+ banks.forEach((b,i)=>{b.classList.toggle('best',i===usual[p.t]);b.title=b.classList.contains('best')?'Cocok untuk tipe '+blades[p.id][2]:''})
  document.querySelectorAll('.pick').forEach((b,i)=>{
  let id=slots[i];b.querySelector('img').src=thumb(0,id,id===sel?cxSel:null);b.querySelector('b').textContent=types[id][0];b.style.setProperty('--t',kindColor[blades[id][2]])
  })
@@ -2017,6 +2017,7 @@ let bank=1,pull=0,drag=null,charge=false,barT=0,firing=null,pullDraw=0,chargeId=
 // a heavier Blade fills more slowly.
 const barSpeed=()=>(launcher?.95:1.3)/(.7+.3*players[me].inertia)
 function startCharge(id=null){if(firing||charge||!locked)return;charge=true;barT=0;pull=0;chargeId=id}
+const usual=[3,2,0,2] // launch that suits each type best or safest
 const angles=[0,12,22,35,20],modes=['Datar','Soft','Drop','X-Dash','Tungsten']
 // Tungsten drop launch, after the blader Tungsten Rat: from the side, near the end of the
 // X-Line, nose down and aimed outward along the spin. The top climbs the high bank, follows
@@ -2043,7 +2044,7 @@ function tungstenSpot(){place=legal(tungsten.x,tungsten.y*bankSide(me,players[me
 function panel(show){
  $('rig').hidden=!show;document.body.classList.toggle('aiming',show)
 }
-function highlight(){if(winding()&&!locked)$('hint').innerHTML='<b>'+modes[bank]+'.</b> '+launchText[bank]+(bank===[3,0,0,1][players[me].t]?' · cocok untuk '+blades[players[me].id][2]:'')+'.'
+function highlight(){if(winding()&&!locked)$('hint').innerHTML='<b>'+modes[bank]+'.</b> '+launchText[bank]+(bank===usual[players[me].t]?' · cocok untuk '+blades[players[me].id][2]:'')+'.'
 
  $('pitchVal').value=$('pitch').value+'°';$('yawVal').value=$('yaw').value+'°';$('diveVal').value=$('dive').value+'°'
  banks.forEach((b,i)=>b.setAttribute('aria-pressed',i===bank))
@@ -2206,33 +2207,31 @@ function placeShot(p,pos,angle,heading,k,shake,lift,dive=0){
 // Seconds of gliding per degree of dive, and the drag that draws the path inward.
 const glide=.048,glideDrag=.8
 let comMemo=null
-// Best launch per matchup by points won minus lost, measured over about 36,000
+// Best launch per matchup by points won minus lost, measured over about 31,000
 // simulated battles from the COM's side of the stadium. There the rail leads into the
 // back notch, a short dash that suits heavy, steady tops better than Attack.
 const counter=[
- [0,1,0,1],   // Attack: center against Attack and Stamina, Soft against the rest
- [3,2,2,3],   // Defense: X-Dash at Attack and Balance, Drop on the heavier types
+ [0,4,3,2],   // Attack: center against Attack, Tungsten at Defense, X-Dash at Stamina, Drop at Balance
+ [3,1,0,1],   // Defense: X-Dash at Attack, center against Stamina, Soft against the rest
  [3,3,1,3],   // Stamina: X-Dash, Soft against another Stamina
- [3,1,1,1]],  // Balance: X-Dash at Attack, Soft against the rest
+ [3,1,1,4]],  // Balance: X-Dash at Attack, Tungsten at Balance, Soft against the rest
  stringPick=['20','21','23','33']   // matchups where the String launcher's steadier spin wins more
 function comPlan(p,o){
  let smart=cup.on?cupTier()>0:level>=2,i=players.indexOf(p),mine=points[i],theirs=points[1-i]
- let a=level===0&&!cup.on?Math.floor(random()*5):smart?counter[p.t][o.t]:[3,0,0,1][p.t],why=''
+ let a=level===0&&!cup.on?Math.floor(random()*5):smart?counter[p.t][o.t]:usual[p.t],why=''
  if(smart){
   // Half of the X-Dashes become another launch, so the COM stays hard to read.
-  if(a===3&&random()<.5)a=random()<.3?4:[1,2,2,1][p.t]
+  if(a===3&&random()<.5)a=random()<.3?4:2
   if(p.t===2&&p.dir!==o.dir&&o.t!==0){a=0;why='curi spin'}
-  else if(mine-theirs>=2&&a===3){a=p.t?1:2;why='main aman'}
+  else if(mine-theirs>=2&&a===3){a=1;why='main aman'}
   else if(theirs-mine>=2){a=3;why='kejar poin'}
   // Lost the last round: out of the stadium after an X-Dash, so Drop in lower;
   // to a Burst, so delay the contact.
   if(comMemo?.lost&&!why){if(comMemo.n>1&&comMemo.a===3){a=2;why='hindari KO'}else if(comMemo.burst&&a!==0){a=1;why='hindari Burst'}}
  }
- // Attack eases off a full pull on an X-Dash, so it does not fly out by itself.
- let pw=comPower();if(smart&&a===3&&p.t===0)pw=Math.min(pw,.93)
  // Hand-set modes: the calmest one against Attack, the sharpest against the rest.
  let sharp=modesOf(p).map(([,c])=>c.reduce((v,x)=>v+(x[0]||0),0)),m=smart?sharp.indexOf(Math[o.t?'max':'min'](...sharp)):Math.floor(random()*sharp.length)
- return {a,pw,l:smart&&stringPick.includes(''+p.t+o.t)?1:0,m,why}
+ return {a,pw:comPower(),l:smart&&stringPick.includes(''+p.t+o.t)?1:0,m,why}
 }
 // shots[i] is a human launch for player i, null lets COM launch.
 function start(shots=[shotSpec(),null]){resetReport();remainder=0;panel(false);
@@ -2277,14 +2276,14 @@ function restart(){points=[0,0];round=1;prepare()}
 $('reset').onclick=()=>{$('box').close();restart()}
 const guide=`<p><b>Inersia dan massa.</b> Logam tepi menambah I sebanding dengan kuadrat jarak dari poros. WizardRod menyimpan putaran. Massa di tengah seperti M-85 menahan dorongan, tetapi posisi Blade tetap tinggi. DranBuster memusatkan pukulan pada satu sisi dan ikut terpental.</p>
 <p><b>Kontak.</b> SharkEdge dapat mengangkat lawan sehingga Bit kehilangan traksi. HellsHammer menekan ke lantai. Ratchet tinggi lebih mudah oleng. Benturan miring yang menyangkut tonjolan 2 atau 4 memberi torsi lebih besar daripada profil rapat 9. Kunci melemah jika impuls puntir melewati ambang Bit.</p>
-<p><b>Gesekan dan rel.</b> Bit datar mendorong orbit lewat gesekan, tetapi juga mengerem selip. Kemiringan mangkuk mempercepat gasing ke pusat. Di rel, laju mengikuti putaran × radius gigi. Accel 16T berpotensi lebih cepat dan lebih boros daripada Rush 10T. Lekukan atas membelokkan Dash lebih lurus ke pusat. Di Bucket tidak ada rel.</p>
+<p><b>Gesekan dan rel.</b> Bit datar mendorong orbit lewat gesekan, tetapi juga mengerem selip. Kemiringan mangkuk mempercepat gasing ke pusat. Gigi Bit mengait kalau gasing menekan rel cukup kuat, lalu laju mengikuti putaran × radius gigi. Rel melengkung, jadi makin cepat Dash, makin keras gigi bergesek dan makin banyak putaran habis. Rush 10T paling hemat. Gear Bit lebih mudah mengait, tetapi lebih boros. Accel 16T paling cepat dan paling boros. Lekukan atas membelokkan Dash ke pusat, tetapi Dash yang terlalu cepat melebar ke arah kantong. Di Bucket tidak ada rel.</p>
 <p><b>Arah putaran.</b> Putaran sama membuat tepi saling bergesekan kuat. Pada putaran berlawanan, tepi yang lebih cepat dapat mempercepat lawannya. Tabrakan frontal tetap bisa keras karena kecepatan gerak kedua gasing dijumlahkan.</p>
-<p><b>Winder.</b> Coba Soft untuk menunda kontak, Drop untuk mengubah tinggi sisi yang menghantam, atau X-Dash untuk meluncur sejajar rel dan langsung Xtreme Dash. X-Dash paling banyak menghasilkan poin, tetapi tarikan mentok bisa membuat gasing Attack keluar sendiri. Hasil bergantung pada Bit, posisi dan tarikan. Semua profil dan koefisien adalah pendekatan game.</p>
+<p><b>Winder.</b> Coba Soft untuk menunda kontak, Drop untuk mengubah tinggi sisi yang menghantam, atau X-Dash untuk meluncur sejajar rel dan langsung Xtreme Dash. X-Dash paling kuat di stadion yang relnya berlekuk, yaitu BX-10, BX-37 dan Hasbro. Dengan Bit 16T gasing bisa keluar sendiri. Hasil bergantung pada Bit, posisi dan tarikan. Semua profil dan koefisien adalah pendekatan game.</p>
 <p><b>Tungsten.</b> Tungsten drop launch dinamai dari blader Tungsten Rat. Mulai di sisimu dekat ujung X-Line, arahkan serong ke luar searah putaran, lalu tarik dengan hidung peluncur menukik. Gasing naik ke tepi yang tinggi, mengikuti lengkungannya, lalu turun menyergap ke tengah atau masuk rel terlambat. Arah yang melawan putaran membuatnya melambat dan berbalik. Nilai Menukik negatif mengangkat hidung: gasing melambung pendek melewati tengah.</p>`
 const howTo='<ol class=how><li><span><b>Pilih gasing.</b> Ketuk kartu gasingmu untuk mengganti Blade, Ratchet, dan Bit, atau pakai pilihan cepat di sebelahnya.</span></li><li><span><b>Tekan MULAI, lalu atur launch.</b> Pilih gaya launch. Tanda '+ic('star')+' cocok untuk tipe gasingmu. Tidak ada batas waktu.</span></li><li><span><b>Tekan SIAP.</b> Saat hitungan berjalan, tahan tombol TAHAN agar bar tenaga naik turun.</span></li><li><span><b>Lepas saat SHOOOT!</b> Makin dekat ke puncak bar, makin cepat putarannya. Setelah itu gasing bertarung sendiri.</span></li></ol>'+
  '<h3>Raih 4 poin untuk menang</h3><div class=pts>'+[['Spin',1,'lawan berhenti'],['Burst',2,'lawan terlepas'],['Over',2,'kantong sudut'],['Xtreme',3,'lajur depan']].map(([n,p,t])=>'<div>'+ic({Spin:'cw',Burst:'burst',Over:'over',Xtreme:'xtreme'}[n])+'<b>+'+p+'</b>'+n+'<br><small>'+t+'</small></div>').join('')+'</div>'+
  '<p class=note>Di stadion BX-32 kantong sudutnya ada di belakang. Dash di sana masuk ke teluk depan, lalu terlempar menyilang arena.</p>'+
- '<h3>Gaya launch</h3><table class=rows>'+[['Datar','Tegak di tengah. Aman untuk bertahan dan adu stamina.'],['Soft','Menyusuri tepi supaya benturan pertama tertunda.'],['Drop','Miring dan menghantam dari sisi lain.'],['X-Dash','Langsung ke rel dan melesat. Paling kuat untuk Attack, tetapi bisa keluar sendiri.'],['Tungsten','Naik ke tepi searah putaran, lalu turun menyergap.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
+ '<h3>Gaya launch</h3><table class=rows>'+[['Datar','Tegak di tengah. Aman untuk adu stamina.'],['Soft','Menyusuri tepi supaya benturan pertama tertunda.'],['Drop','Miring dan menghantam dari sisi lain.'],['X-Dash','Langsung ke rel dan melesat. Cocok untuk Attack. Dengan Bit 16T bisa keluar sendiri.'],['Tungsten','Naik ke tepi searah putaran, lalu turun menyergap.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
  '<h3>Mengatur peluncur</h3><table class=rows>'+[['Posisi','Geser arena, atau tombol W A S D.'],['Sudut','Tarik titik di gambar: kuning untuk miring, jingga untuk menukik, biru untuk arah.'],['Winder','Tarikan lebih kuat, bar bergerak cepat. Miring sampai 40°.'],['String','Bar lebih tenang. Miring sampai 55°. Tarikan penuh dengan Blade berat bisa selip.'],['Mode','Muncul kalau ada part yang posisinya bisa diatur, misalnya Hells Nether: NORMAL atau LOW.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+
  '<h3>Membaca layar</h3><table class=rows>'+[['Bar warna','Sisa putaran dalam RPM. Panah menunjukkan arah putar.'],[ic('lock'),'Kekuatan pengunci. Jika habis, gasing Burst.'],[ic('bolt'),'Laju gerak. Dash terjadi saat Bit mengait gigi rel.']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'
 function pause(help){
@@ -2485,7 +2484,7 @@ function decay(b,dt){
  let early=1+(b.drive===1?-.18:.26)*Math.max(0,1-b.age/5)*omega**2
  let friction=early*(b.z>0?.14:1)*drain[b.t]*b.cost*(.78+.22*omega*omega+.43*b.wobble+2.1*b.scrape)
  b.phase=(b.phase+dt*b.spin*omegaScale*b.dir)%tau
- b.spin=Math.max(0,b.spin-dt*(friction*motion.drag+(b.rail>0?(.085*b.spin+1.5)*b.gear**2:0))/b.inertia)
+ b.spin=Math.max(0,b.spin-dt*(friction*motion.drag+(b.rail>0?motion.rub*b.mass*b.orbitSpeed**2/b.track*b.gear*b.reach:0))/b.inertia)
 }
 // Visual motion only. 12,000 RPM is 200 turns a second, more than a screen can
 // show, so turns play 32x slower but stay proportional to RPM.
@@ -2644,10 +2643,17 @@ function rotor(b){return 340*b.inertia}
 // lock: strength of the ratchet's static lock.
 // click: the most one hit can loosen the lock, in %.
 // drag: tip and air friction on the spin; lower lasts longer.
-// lip: a steady, low top has to climb over the rail to leave through a pocket, and its
-// gear catches there; it needs this many times the speed of one that was just hit.
-// notch: speed kept when the back notch turns a dash sharply toward the center.
-const motion={notch:.62,lip:1.3,drag:1,click:22,lock:.68,drive:2.6,grip:3500,launch:1.6,rail:1.3,ko:1.25,time:1,skid:0,slam:1}
+// lip: a steady, low top has to climb over the rail to leave through a pocket; it needs
+// this many times the speed of one that was just hit.
+// notch: speed kept when the end of the rail turns a dash sharply toward the center.
+// The rail is a fixed rack and the Bit's gear its pinion, so a dash runs at spin times
+// pitch radius.
+// bite: push into the rail that locks the teeth, per unit/s at which they still slip by.
+// tilt: the most wobble with which a 12T gear still gets at the rail.
+// rub: spin lost to the contact force m v2/R. A fast dash and a big gear pay the most.
+// hold: a top slower than this slides off the rail without a dash.
+// turn, span: above this speed the notch turns a dash less and less, toward a front pocket.
+const motion={notch:.82,lip:2.1,drag:1,click:22,lock:.68,drive:2.6,grip:3500,launch:1.6,rail:1.3,ko:1.25,time:1,bite:.25,rub:.0025,hold:380,tilt:.5,turn:650,span:1200}
 function pitchRadius(b){return 5.7*b.teeth/12*motion.rail}
 function kinetic(b){
  return .5*(b.mass*(b.vx*b.vx+b.vy*b.vy+b.vz*b.vz)+rotor(b)*(b.spin*omegaScale)**2)
@@ -2663,7 +2669,7 @@ function mesh(b,nx,ny,inner=false){
  b.angle=atan2(ny,nx);b.inner=inner;b.track=inner?87:trackX(b);b.ry=inner?87:trackY(b)
  // On the BX-32 it already is there, one unit inside.
  if(stadium===1){b.x+=nx;b.y+=ny}else{b.x=b.track*nx;b.y=b.ry*ny}
- b.rail=inner?.16:stadium===1?2:.46;b.run=0
+ b.rail=inner?.16:2;b.run=0
  b.dashes++;sparks(b.x,b.y,10);sfx.rail();if(b.gimmick==='spear')turnForm(b)
  return true
 }
@@ -2673,7 +2679,7 @@ function alongRail(b,dt,i){
  let radius=b.track,r=pitchRadius(b),I=rotor(b)
  let rack=b.inner?b.railDir*174:0
  let slip=b.spin*omegaScale*r+rack-b.orbitSpeed
- let impulse=slip*(1-Math.exp(-dt*(34+9*b.mu)))/(1/b.mass+r*r/I)
+ let impulse=slip*(1-Math.exp(-dt*(10+2.6*b.mu)))/(1/b.mass+r*r/I)
  b.spin=Math.max(0,b.spin-impulse*r/motion.rail/(omegaScale*I))
  let v=b.orbitSpeed+=impulse/b.mass
  b.rail=Math.max(0,b.rail-dt);b.run+=Math.abs(v)*dt/radius
@@ -2683,7 +2689,7 @@ function alongRail(b,dt,i){
   // away from the top: there the gear lets go and the top shoots on across the field.
   let side=()=>{let {x,y,d}=nearRail(b);nx=(x-b.x)/d;ny=(y-b.y)/d;return [x,y,d]}
   side();b.x-=ny*v*b.railDir*dt;b.y+=nx*v*b.railDir*dt
-  let old=[nx,ny],[x,y,d]=side();off=d-b.radius>.002*(v*dt)**2||b.run>.12&&v<380
+  let old=[nx,ny],[x,y,d]=side();off=d-b.radius>.002*(v*dt)**2
   if(off)[nx,ny]=old;else{b.x=x-nx*b.radius;b.y=y-ny*b.radius}
  }else{
   b.angle+=dt*v*b.railDir/hypot(radius*sin(b.angle),b.ry*cos(b.angle))
@@ -2693,15 +2699,20 @@ function alongRail(b,dt,i){
   nx/=radius*norm;ny/=b.ry*norm
  }
  b.vx=-ny*v*b.railDir;b.vy=nx*v*b.railDir
- let notch=!b.inner&&stadium!==1&&stadium!==4&&ny<-.966&&b.run>.17
+ // A dash ends at the back notch, where the BX-46 bends and where the BX-32's rail turns away.
+ // A top that got slow or loose just slides off along the wall.
+ let notch=!b.inner&&stadium!==1&&stadium!==4&&b.y<0&&Math.abs(b.x)<.23*R&&b.run>.17
  let bend=stadium===4&&Math.abs(nx)>.95&&b.run>.45
- if(b.rail===0||notch||off||bend||b.run>[1.85,99,1.82,0,1.68,1.78][stadium]||b.wobble>.65){
-  let tangent=stadium===1?1:notch?.04:b.inner?.54:bend?-.34:.24
-  let inward=Math.sqrt(1-tangent*tangent),exit=Math.abs(v)*(notch?motion.notch:.95)
+ let slow=!b.inner&&b.run>.12&&v<motion.hold
+ if(b.rail===0||notch||off||bend||slow||b.wobble>.65){
+  let tangent=notch?clamp((v-motion.turn)/motion.span,.04,.6):bend?-.34:b.inner?.54:1
+  let inward=Math.sqrt(1-tangent*tangent),exit=Math.abs(v)*(notch||bend?motion.notch:.95)
   b.vx=(-nx*inward-ny*tangent*b.railDir)*exit
   b.vy=(-ny*inward+nx*tangent*b.railDir)*exit
+  b.lock=.43;b.rail=0
+  if(!(notch||off||bend||b.inner))return
   if(b.gimmick==='barrier'){b.barrier=2;popAt(b,'BARRIER!','#c58bff')}
-  b.peakExit=Math.max(b.peakExit||0,exit);b.xt=b.boost=.52;b.lock=.43;b.rail=0
+  b.peakExit=Math.max(b.peakExit||0,exit);b.xt=b.boost=.52
   say(tag(i)+' • XTREME DASH!');sfx.dash()
  }
 }
@@ -2764,7 +2775,7 @@ for(let i=0;i<2;i++){
  travel(b,dt)
  let r=hypot(b.x,b.y),nx=b.x/(r||1),ny=b.y/(r||1)
  let d=b.vx*nx+b.vy*ny
- let engage=!b.z&&!(b.ease>0)&&!b.lock&&!b.hit&&b.wobble<.54&&b.spin>14
+ let engage=!b.z&&!(b.ease>0)&&!b.lock&&!b.hit&&b.wobble<motion.tilt*b.reach&&b.spin>14
  // The Bit gear only meshes with the moving ring when it runs along it. A top
  // crossing the ring head on rides over the teeth instead of being flung.
  if(stadium===2&&Math.abs(r-87)<5&&engage&&Math.abs(d)<.5*hypot(b.vx,b.vy)&&Math.cos(2*(atan2(ny,nx)-elapsed*2))>0){
@@ -2774,9 +2785,11 @@ for(let i=0;i<2;i++){
  if(edge){
   let {a,hole}=edge;({nx,ny}=edge)
   d=b.vx*nx+b.vy*ny
-  if(stadium!==3&&hole>=0&&((b.hit&&d>65*motion.ko)||d>340*motion.ko*(b.hit?1:motion.lip)||d>220*motion.ko&&b.wobble>.39)){exit=exit?[-1,0]:[1-i,hole===2?3:2];continue}
+  // Teeth lock when the push into the rail is strong enough for the speed at which they still slip past.
+  let slip=b.spin*omegaScale*pitchRadius(b)-(b.vx*ny-b.vy*nx)*b.dir,bites=stadium!==3&&engage&&d*b.reach>motion.bite*slip
+  if(stadium!==3&&hole>=0&&((b.hit&&d>65*motion.ko)||d>340*motion.ko*(b.hit?1:motion.lip)||d>220*motion.ko&&b.wobble>.39&&!bites)){exit=exit?[-1,0]:[1-i,hole===2?3:2];continue}
   let inc=d/(hypot(b.vx,b.vy)||1);b.x=edge.x;b.y=edge.y
-  if(stadium!==3&&engage&&inc>=motion.skid&&inc<=motion.slam&&mesh(b,cos(a),sin(a)))continue
+  if(bites&&mesh(b,cos(a),sin(a)))continue
   if(d>0){
    // A top thrown into the wall after a hit takes a second impulse Jw = (1+e)·m·d.
    // The spinning rim slides on the wall, so friction (μ·Jw at the rim radius)
@@ -3150,13 +3163,13 @@ function flight(arena,preset,bit,power){
  placeShot(p,{x,y},angles[preset],[0,90,-29,80,tungsten.yaw][preset]*tau/360,1.19*(.64+.45*power),0,0,preset===4?tungsten.dive:0)
  p.vx*=p.spin/100;p.vy*=p.spin/100
  q.x=54;q.y=-23;q.vx=-94*q.spin/100;q.vy=31*q.spin/100
- let path=[]
+ let path=[],used=0
  for(let j=0;j<480&&state==='play'&&!report.hits;j++){
  if(j%3===0)path.push([p.x/R,p.y/R])
- tick(1/120)
+ let spin=p.rail>0?p.spin:0;tick(1/120);if(spin)used+=spin-p.spin
  }
  path.push([p.x/R,p.y/R])
- return {p,path,time:report.first,hit:report.speed,mu:p.mu}
+ return {p,path,used,time:report.first,hit:report.speed,mu:p.mu}
 }
 function plot(lines){
  let colors=['#45ebff','#ffce52','#ff719a','#ade479','#aa91ff','#dbe6f7']
@@ -3217,12 +3230,12 @@ function compareTab(tab,power){
  note='P1 mulai 30%, COM 90%. Arah Cobalt Dragoon dibalik secara virtual pada baris kedua untuk mengisolasi satu variabel. Hanya tersedia di Lab.'
  explain='Pada putaran berlawanan, kedua tepi bergerak searah di titik kontak. Gesekan dapat mempercepat yang lambat sambil mengerem yang cepat. Jika putaran sama, tepi saling melawan sehingga lebih banyak energi hilang. Dua Dash frontal tetap bisa menghasilkan rekoil besar.'
  }else{
- let items=tab===1?['R','F','A'].map(k=>[tips[findId(tips,k)][1],flight(0,3,k,power)]):tab===3?arenas.map(([name],i)=>[name,flight(i,3,'F',power)]):modes.map((name,i)=>[name,flight(0,i,'F',power)])
+ let items=tab===1?['R','F','GF','A'].map(k=>[tips[findId(tips,k)][1],flight(0,3,k,power)]):tab===3?arenas.map(([name],i)=>[name,flight(i,3,'F',power)]):modes.map((name,i)=>[name,flight(0,i,'F',power)])
  graph=plot(items)
- heads=[tabNames[tab],tab===1?'Gigi':tab===3?'Lereng':'Sudut','Keluar rel','Kontak','Waktu']
- rows=items.map(([name,b],i)=>[name,tab===1?b.p.teeth+'T':tab===3?slopes[i]:angles[i]+'°',num(b.p.peakExit),num(b.hit),b.time==null?'—':b.time.toFixed(2)+' s'])
+ heads=[tabNames[tab],tab===1?'Gigi':tab===3?'Lereng':'Sudut','Keluar rel','Kontak',tab===1?'Habis di rel':'Waktu']
+ rows=items.map(([name,b],i)=>[name,tab===1?b.p.teeth+'T':tab===3?slopes[i]:angles[i]+'°',num(b.p.peakExit),num(b.hit),tab===1?pct(b.used):b.time==null?'—':b.time.toFixed(2)+' s'])
  note='DranSword 3-60 melawan WizardRod 3-60B. Titik putih menandai awal. Lintasan dinormalisasi terhadap radius arena dan berhenti saat kontak pertama, keluar arena, atau 4 detik. Tanda — berarti peristiwa belum terjadi.'
- explain=tab===1?'X-Dash di BX-10. Gesekan Bit mengubah selip menjadi gerak orbit dan juga mengerem laju. Saat gigi mengait, kecepatan mendekati ω × radius gigi. Accel 16T lebih cepat tetapi menguras spin. Rush 10T lebih hemat. Kontak mengukur laju saling mendekat, sehingga dapat melampaui laju keluar rel.':tab===3?'X-Dash dengan Flat. Indeks lereng lebih besar memberi tarikan ke tengah lebih kuat pada jarak setara. BX-32 lebih lebar dan landai, dan relnya mengikuti dua teluk di sudut depan: di ujung tonjolan tengah Dash terlempar menyilang arena. Lekukan BX-10 membelokkan Dash ke pusat. BX-37 menambah rel bergerak. BX-46 memakai dua cekungan. Bucket tanpa rel.':'Flat di BX-10. Datar dilepas dekat pusat. Soft mengikuti tepi untuk menunda kontak. Drop mengubah tinggi sisi yang menghantam. X-Dash dilepas dekat rel dan mengarah keluar. Tungsten naik ke tepi searah putaran, lalu turun menyilang. Lihat pengaruh tenaga pada waktu kontak. Preset tersedia setelah menekan Mulai dengan Winder.'
+ explain=tab===1?'X-Dash di BX-10. Rel adalah batang bergigi yang diam dan gigi Bit berputar di atasnya, jadi laju mendekati ω × radius gigi. Lengkungan rel menekan balik sebesar m × v² ÷ R, dan gesekan di situ memakan putaran. Rush 10T paling hemat, Gear Flat lebih mudah mengait tetapi lebih boros, Accel 16T paling cepat dan paling boros. Kontak mengukur laju saling mendekat, sehingga dapat melampaui laju keluar rel.':tab===3?'X-Dash dengan Flat. Indeks lereng lebih besar memberi tarikan ke tengah lebih kuat pada jarak setara. BX-32 lebih lebar dan landai, dan relnya mengikuti dua teluk di sudut depan: di ujung tonjolan tengah Dash terlempar menyilang arena. Lekukan BX-10 membelokkan Dash ke pusat. BX-37 menambah rel bergerak. BX-46 memakai dua cekungan. Bucket tanpa rel.':'Flat di BX-10. Datar dilepas dekat pusat. Soft mengikuti tepi untuk menunda kontak. Drop mengubah tinggi sisi yang menghantam. X-Dash dilepas dekat rel dan mengarah keluar. Tungsten naik ke tepi searah putaran, lalu turun menyilang. Lihat pengaruh tenaga pada waktu kontak. Preset tersedia setelah menekan Mulai dengan Winder.'
  }
  return '<h3>'+title+'</h3>'+graph+'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table><p>'+explain+'</p><p class="note">'+note+'</p><small>Kecepatan dalam unit game per detik. Angka memakai model simulasi, bukan hasil ukur produk.</small>'
  }finally{[players,state,stadium,R,elapsed,report,shock]=saved;testing=false}
@@ -3615,31 +3628,87 @@ function reorder(){if(!cup.on){enterCup();({points,round}=cup)}cup.go=reorder;de
 // Fill in the Supabase project URL and anon (public) key to play across
 // devices. Left empty, rooms only connect tabs of the same browser.
 const SUPABASE_URL='https://dynwkreettxeanlmxlgi.supabase.co',SUPABASE_KEY='sb_publishable_nmMGSOPnavCSiakRCC5sFw_eZyxdCXh'
-const roomChars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',isRoom=c=>new RegExp('^['+roomChars+']{4}$').test(c)
+const roomChars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',isRoom=c=>new RegExp('^['+roomChars+']{6}$').test(c)
 // This phone's name. Every message carries it, so a third phone that tries the code
 // cannot disturb a match.
-let myId=Math.random().toString(36).slice(2,9)
-async function openNet(code){
- let net={on:null}
+let myId=newCode(8)
+function newCode(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>roomChars[b%32]).join('')}
+// Every phone gets an anonymous account, kept in this browser. With it the server lets only
+// the two players of a room into its channel; the rules are in supabase/rooms.sql.
+// False while anonymous sign-ins are still off in the dashboard: then rooms use open channels,
+// which stop working once public access to Realtime is turned off there.
+let account=null,entering=null,noAccounts=false
+// The room list and a new room may ask at the same moment: they must share one account.
+function signIn(){
+ return entering??=(async()=>{
+  if(noAccounts)return false
+  // Requests can hang on a connection the phone has cut, so they end after 8 s.
+  account??=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{fetch:(url,o)=>fetch(url,{...o,signal:AbortSignal.timeout?.(8000)})}})
+  if((await account.auth.getSession()).data.session)return true
+  const {error}=await account.auth.signInAnonymously()
+  if(error&&error.code!=='anonymous_provider_disabled')throw error
+  return !(noAccounts=!!error)
+ })().finally(()=>entering=null)
+}
+async function openNet(code,host,again){
+ let net={on:null},since=0,count=0
+ // A match needs a few messages per second. More than 40 is a flood: drop the rest.
+ const receive=m=>{
+  const now=Date.now();if(now-since>1000){since=now;count=0}
+  if(++count>40||typeof m?.t!=='string')return
+  const d=checked(m.t,m.d);if(d)net.on?.(m.t,d)
+ }
  if(SUPABASE_URL){
   // A script tag, because some browsers remember a failed import() until the page is reloaded.
   if(!window.supabase)await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js',integrity:'sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p',crossOrigin:'anonymous',onload:ok,onerror:()=>no(Error('offline'))})))
-  let sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),ch=sb.channel('beyplay-'+code,{config:{broadcast:{self:false}}}),hall
-  ch.on('broadcast',{event:'m'},({payload})=>net.on?.(payload.t,payload.d))
+  const own=await signIn(),room=code!=='LOBBY'
+  // Coming back to a room needs only the channel: this player's place is still there.
+  if(own&&room&&!again){
+   const {data,error}=await(host?account.rpc('beyplay_open',{p_code:code}):account.rpc('beyplay_join',{p_code:code}))
+   if(error)throw error
+   if(data!==true&&data!=='ok')throw Error(data||'taken')
+  }
+  let sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,own?{accessToken:async()=>(await account.auth.getSession()).data.session?.access_token??null}:{}),ch=sb.channel('beyplay-'+code,{config:{private:own,broadcast:{self:false}}}),hall
+  if(own)await sb.realtime.setAuth()
+  if(room)ch.on('broadcast',{event:'m'},({payload})=>receive(payload))
+  // From now on the server keeps everyone else out, until the room opens again.
+  net.lock=()=>{if(own)account.rpc('beyplay_open',{p_code:code,p_locked:true}).then(()=>{})}
   // The room list is one more channel, on which waiting hosts are marked as present. The
   // server takes a phone off as soon as it leaves or loses its connection. The name has
-  // five letters, so no room code can be the same.
+  // five letters and a room code six, so they never meet.
   if(code==='LOBBY')ch.on('presence',{event:'sync'},()=>net.rooms?.(Object.values(ch.presenceState()).flat()))
-  net.show=d=>{hall=sb.channel('beyplay-LOBBY',{config:{presence:{enabled:true}}});hall.subscribe(s=>s==='SUBSCRIBED'&&hall?.track(d))}
+  net.show=d=>{hall=sb.channel('beyplay-LOBBY',{config:{private:own,presence:{enabled:true}}});hall.subscribe(s=>s==='SUBSCRIBED'&&hall?.track(d))}
   net.hide=()=>{if(hall)sb.removeChannel(hall);hall=null}
   net.close=()=>{net.on=null;sb.realtime.disconnect()}
   try{await new Promise((ok,no)=>{let t=setTimeout(()=>no(Error('timeout')),9000);ch.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(t);ok()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(t);no(Error(s))}})})}catch(e){net.close();throw e}
   net.send=(t,d)=>ch.send({type:'broadcast',event:'m',payload:{t,d:{...d,from:myId}}})
  }else{
-  let bc=new BroadcastChannel('beyplay-'+code);bc.onmessage=e=>net.on?.(e.data.t,e.data.d)
+  let bc=new BroadcastChannel('beyplay-'+code);bc.onmessage=e=>receive(e.data)
   net.send=(t,d)=>bc.postMessage({t,d:{...d,from:myId}});net.close=()=>bc.close()
  }
  return net
+}
+// Everything that arrives here comes from another phone and may be made up. Returns a clean
+// copy, or nothing when the message does not fit the rules of the game.
+function checked(type,d){
+ const text=JSON.stringify(d??{});if(text.length>32000)return
+ // Some of it is shown in popups: drop the characters that could turn text into markup.
+ try{d=JSON.parse(text,(k,v)=>k==='__proto__'?undefined:typeof v==='string'?v.replace(/[<>&"'`]/g,'').slice(0,160):v)}catch{return}
+ const num=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi,int=(v,lo,hi)=>Number.isInteger(v)&&num(v,lo,hi),str=v=>typeof v==='string',id=v=>str(v)&&/^\w{1,16}$/.test(v)
+ const part=(list,v)=>int(v,-1,list.length-1),combo=c=>Array.isArray(c)&&c.length===4&&int(c[0],0,blades.length-1)&&int(c[1],0,rats.length-1)&&part(tips,c[2])&&
+  (c[3]===null||typeof c[3]==='object'&&part(cxLocks,c[3].lock)&&part(cxOvers,c[3].over)&&part(cxAssists,c[3].assist))
+ // The limits are those of the launch controls.
+ const shot=s=>!!s&&num(s.q,0,1)&&int(s.l,0,1)&&int(s.m,0,9)&&int(s.b,0,4)&&num(s.ins,0,1)&&num(s.dev,-1,1)&&typeof s.sk==='boolean'&&num(s.px,-1,0)&&num(s.py,-1,1)&&
+  num(s.pitch,0,s.l?55:40)&&num(s.yaw,-180,180)&&int(s.lift,0,2)&&num(s.dive,-25,35)&&int(s.round,1,9999)&&combo(s.combo)
+ const snapshot=s=>!!s&&num(s.e,0,3600)&&Array.isArray(s.p)&&s.p.length===2&&s.p.every(top)&&Array.isArray(s.c)&&s.c.length<=2&&s.c.every(c=>top(c)&&int(c.clone,0,1))
+ const top=o=>!!o&&typeof o==='object'&&['x','y','vx','vy','spin'].every(k=>num(o[k],-1e5,1e5))
+ const facts=r=>!!r&&['hits','upper','smash','peak','gain','catch','dash'].every(k=>num(r[k],0,1e6))&&str(r.kind)
+ const ok={join:()=>id(d.id)&&d.id===d.from&&num(d.at,0,1e14),welcome:()=>id(d.id)&&int(d.stadium,0,arenas.length-1)&&int(d.side,0,1),full:()=>id(d.id),
+  combo:()=>combo(d.c),cue:()=>num(d.t,-2,0)&&Array.isArray(d.points)&&d.points.length===2&&d.points.every(p=>int(p,0,9))&&int(d.round,1,9999)&&int(d.first,0,1)&&(d.why===undefined||str(d.why)&&int(d.side,0,1)),
+  miss:()=>str(d.why),penalty:()=>int(d.side,0,1)&&str(d.why),shot:()=>shot(d),go:()=>Array.isArray(d.shots)&&d.shots.length===2&&d.shots.every(shot),snap:()=>snapshot(d),
+  end:()=>!!d.r&&int(d.r.i,-1,1)&&int(d.r.n,d.r.i<0?0:1,3)&&typeof d.r.burst==='boolean'&&snapshot(d.s)&&facts(d.rep)}
+ for(const t of ['ping','ready','waiting','need','bye'])ok[t]=()=>true
+ if(id(d.from)&&Object.hasOwn(ok,type)&&ok[type]())return d
 }
 // Remembers the open room: a phone short of memory may reload the page while the player
 // sends the code in another app. Closing the tab forgets it.
@@ -3651,7 +3720,7 @@ function pvpScreen(note=''){
  keepRoom()
  screen('<h2>VS Teman</h2><p class=lead>Buat room, atau pilih room temanmu di daftar. Room privat hanya bisa dimasuki dengan kode.</p>'+warning(note)+
  '<div class=lobby><div><label class=nick><span>Nama kamu<small>Terlihat di daftar room</small></span><input id=nick maxlength=12 autocomplete=off spellcheck=false placeholder=Pemain></label><div class=acts><button class=main data-do=make>Buat room</button><button data-do=priv>Room privat</button></div></div>'+
- '<section><p class=label>ROOM TERBUKA</p><div id=rooms aria-live=polite>'+(SUPABASE_URL?'Memuat daftar room…':'Mode uji tanpa server: room hanya menghubungkan tab di browser yang sama.')+'</div></section><div class=join><input id=code maxlength=4 autocomplete=off autocapitalize=characters spellcheck=false placeholder="KODE" aria-label="Kode room"><button data-do=join>Gabung</button></div></div><div class=acts><button data-do=menu>Menu</button></div>',
+ '<section><p class=label>ROOM TERBUKA</p><div id=rooms aria-live=polite>'+(SUPABASE_URL?'Memuat daftar room…':'Mode uji tanpa server: room hanya menghubungkan tab di browser yang sama.')+'</div></section><div class=join><input id=code maxlength=6 autocomplete=off autocapitalize=characters spellcheck=false placeholder="KODE" aria-label="Kode room"><button data-do=join>Gabung</button></div></div><div class=acts><button data-do=menu>Menu</button></div>',
  {make:()=>hostRoom(),priv:()=>hostRoom('',undefined,true),join:()=>joinRoom($('code').value),menu:home})
  $('code').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')}
  $('code').onkeydown=e=>{if(e.key==='Enter')joinRoom(e.target.value)}
@@ -3691,8 +3760,10 @@ async function connect(code,host,note,priv){
  leaveCup();pvpLeave(true)
  let mine=++connecting,stale=()=>mine!==connecting
  screen('<h2>Menghubungkan</h2>'+warning(note)+'<p class=lead>Menghubungi server…</p><div class=acts><button data-do=cancel>Batal</button></div>',{cancel:()=>{connecting++;pvpScreen()}})
- let net;while(!net)try{net=await openNet(code)}catch(e){
+ let net;while(!net)try{net=await openNet(code,host)}catch(e){
   if(stale())return
+  if(e.message==='full')return pvpScreen('Room itu sudah penuh.')
+  if(e.message==='none')return pvpScreen('Room '+code+' tidak ditemukan. Cek kodenya, atau minta temanmu membuat room baru.')
   if(note===undefined)return pvpScreen('Tidak bisa terhubung ke server. Periksa internet lalu coba lagi.')
   await new Promise(r=>setTimeout(r,2000));if(stale())return
  }
@@ -3706,11 +3777,11 @@ async function connect(code,host,note,priv){
 async function renew(){
  const p=pvp;if(document.hidden)return
  if(!p)return roomNet&&roomList()
- try{const net=await openNet(p.code);if(pvp!==p)return net.close();net.on=onNet;p.net.close();p.net=net;showRoom()}catch(e){setTimeout(renew,2000)}
+ try{const net=await openNet(p.code,p.host,true);if(pvp!==p)return net.close();net.on=onNet;p.net.close();p.net=net;showRoom()}catch(e){setTimeout(renew,2000)}
 }
 document.addEventListener('visibilitychange',renew)
 async function hostRoom(code,note,priv){
- code=code||Array.from({length:4},()=>roomChars[Math.floor(random()*roomChars.length)]).join('')
+ code=code||newCode(6)
  if(!await connect(code,true,note,priv))return
  let link=location.href.split('#')[0]+'#room='+code
  screen('<h2>'+(note===undefined?'Room siap':'Room masih terbuka')+'</h2>'+warning(note)+'<p class=lead>'+(pvp.priv?'Minta temanmu membuka BeyPlay, pilih VS Teman, lalu masukkan kode ini:':'Room ini tampil di daftar room sebagai <b>'+(nick||'Pemain')+'</b>. Temanmu tinggal membuka VS Teman dan memilihnya, atau memasukkan kode ini:')+'</p><p class=code>'+code+'</p><div class=acts><button data-do=share>Bagikan link</button></div><p class=lead id=wait>Menunggu teman bergabung. Setelah mengirim kode, kembali ke sini.</p><div class=acts><button data-do=cancel>Batal</button></div>',
@@ -3718,7 +3789,7 @@ async function hostRoom(code,note,priv){
 }
 async function joinRoom(code,note){
  code=(code||'').toUpperCase().trim()
- if(!isRoom(code))return pvpScreen('Kode room terdiri dari 4 huruf atau angka.')
+ if(!isRoom(code))return pvpScreen('Kode room terdiri dari 6 huruf atau angka.')
  if(!await connect(code,false,note))return
  screen('<h2>Mencari room</h2>'+warning(note)+'<p class=code>'+code+'</p><p class=lead id=wait>Menghubungi temanmu…</p><div class=acts><button data-do=cancel>Batal</button></div>',{cancel:()=>{pvpLeave();pvpScreen()}})
  // The host is often still in the app the code was sent with, so keep asking for five
@@ -3744,9 +3815,6 @@ function heartbeat(){
 }
 function onNet(type,d){
  if(!pvp)return
- // Everything below comes from another phone and some of it is shown in popups, so
- // drop the characters that could turn text into page markup.
- d=JSON.parse(JSON.stringify(d??{}).replace(/[<>&]/g,''))
  if(type==='join'&&pvp.host){
   if(pvp.paired&&d.id!==pvp.peer)return pvp.net.send('full',{id:d.id})
   // The same friend asking anew has lost the match on their side: start over together.
@@ -3756,8 +3824,8 @@ function onNet(type,d){
  }
  if(type==='welcome'&&!pvp.host&&d.id===pvp.id&&!pvp.paired){stadium=d.stadium;pvp.hostSide=d.side;pvp.peer=d.from;paint();return paired()}
  if(type==='full'&&d.id===pvp.id&&!pvp.paired){pvpLeave();return pvpScreen('Room itu sudah penuh.')}
- // Only the paired phone counts from here. An older version does not send its name.
- if(!pvp.paired||d.from&&pvp.peer&&d.from!==pvp.peer)return
+ // Only the paired phone counts from here.
+ if(!pvp.paired||d.from!==pvp.peer)return
  pvp.seen=Date.now()
  if(type==='combo'){pvp.oppCombo=d.c;if(state==='ready')prepare()}
  if(type==='ready'&&pvp.host){
@@ -3773,7 +3841,11 @@ function onNet(type,d){
  if(type==='penalty'&&!pvp.host)applyPenalty(d.side,d.why)
  if(type==='shot'&&pvp.host&&state==='play'){if(pvp.lastGo&&d.round===round)pvp.net.send('go',pvp.lastGo)}
  else if(type==='shot'){pvp.opShot=d;pvp.oppCombo=d.combo;if(pvp.host)tryGo()}
- if(type==='go'&&!pvp.host&&state==='wait')beginBattle(d.shots)
+ if(type==='go'&&!pvp.host&&state==='wait'){
+  // The host cannot change this player's own launch.
+  if(pvp.myShot)d.shots[me]=pvp.myShot
+  beginBattle(d.shots)
+ }
  if(type==='snap'&&!pvp.host)applySnap(d)
  if(type==='need'&&pvp.host&&pvp.lastEnd)pvp.net.send('end',pvp.lastEnd)
  if(type==='end'&&!pvp.host&&['play','count'].includes(state)){if(state==='count')start(pending);applySnap(d.s,true);report=d.rep;finishLocal(d.r.i,d.r.n,d.r.burst)}
@@ -3781,7 +3853,7 @@ function onNet(type,d){
 }
 function paired(){
  Object.assign(pvp,{paired:true,seen:Date.now(),ready:[false,false],faults:[0,0],sent:'',myShot:null,opShot:null,due:null,until:null,lastGo:null,lastEnd:null})
- pvp.net.hide?.();$('box').close();points=[0,0];round=1;document.body.classList.add('pvp');pickSide()
+ pvp.net.hide?.();if(pvp.host)pvp.net.lock?.();$('box').close();points=[0,0];round=1;document.body.classList.add('pvp');pickSide()
  leaveMenu();prepare();say('KAMU DI SISI '+(me?'KANAN':'KIRI'));beep(880,.3)
 }
 function pickSide(){me=pvp.host?pvp.hostSide:1-pvp.hostSide}
@@ -3863,6 +3935,15 @@ function applyPenalty(side,why){
  popup('Pelanggaran launch',(mine?'Kamu':'Lawan')+' dua kali gagal launch dalam satu battle. '+why+' '+(mine?'Lawan':'Kamu')+' mendapat +1 poin.<p>Skor '+tag(0)+' '+points[0]+' – '+points[1]+' '+tag(1)+'</p>',won?'Main lagi':'Ulangi battle',()=>{if(won){nextMatch();restart()}else prepare()})
 }
 function snap(){return {e:elapsed,p:players.map(({trail,gimmickText,profile,assistText,...o})=>o),c:clones.map(({trail,...o})=>o)}}
+// Copies the numbers and words of a top, never its parts or anything nested: those follow
+// from the combo, which both phones know.
+function adopt(o,b){
+ for(const [k,v] of Object.entries(o)){
+  const fits=b[k]===undefined?['number','boolean','string'].includes(typeof v):typeof v===typeof b[k]&&typeof v!=='object'
+  if(fits&&!['id','t','rat','bit','cxName'].includes(k)&&!(Math.abs(v)>1e6))b[k]=v
+ }
+ return b
+}
 // Adopt the host's state and clock. This phone may stay up to 0.15 s ahead to
 // cover network delay, never more, so a slow host is not left behind.
 function applySnap(s,final){
@@ -3870,12 +3951,12 @@ function applySnap(s,final){
  if(state!=='play')return
  let ahead=final?0:Math.min(18,Math.round((elapsed-s.e)*120))
  let had=players.map(p=>p.bullets)
- s.p.forEach((o,i)=>Object.assign(players[i],o));elapsed=s.e;clones=(s.c||[]).map(o=>({...o,trail:[]}))
+ s.p.forEach((o,i)=>adopt(o,players[i]));elapsed=s.e;clones=s.c.map(o=>adopt(o,{...players[o.clone],trail:[],cool:[0,1].map(i=>+o.cool?.[i]||0)}))
  players.forEach((p,i)=>{if(had[i]&&p.bullets===false){sfx.bullet();popAt(p,'KLON BULLET!','#ff5a6e')}})
  if(ahead>0){let t=testing;testing=true;for(let k=0;k<ahead;k++)tick(1/120);testing=t}
 }
-// A shared link like .../#room=K7Q2 joins that room, also in an open tab.
-function linkRoom(){let c=(location.hash.match(/room=([A-Za-z0-9]{4})/)||[])[1];if(c)history.replaceState(null,'',location.pathname+location.search);return c}
+// A shared link like .../#room=K7Q2MX joins that room, also in an open tab.
+function linkRoom(){let c=(location.hash.match(/room=([A-Za-z0-9]{6})/)||[])[1];if(c)history.replaceState(null,'',location.pathname+location.search);return c}
 let deepRoom=linkRoom()
 addEventListener('hashchange',()=>{let c=linkRoom();if(c&&c!==pvp?.code)joinRoom(c)})
 
@@ -3930,7 +4011,7 @@ let seen=0;try{seen=localStorage.getItem('beyplay-intro')}catch{}
 try{let l=localStorage.getItem('beyplay-launcher');if(l!==null)launcher=+l}catch{}
 let room=null;try{room=JSON.parse(sessionStorage.getItem('beyplay-room'))}catch{}
 if(deepRoom)joinRoom(deepRoom)
-else if(room){myId=room[2];(room[1]?hostRoom:joinRoom)(room[0],'',room[3])}
+else if(room&&isRoom(room[0])){myId=room[2];(room[1]?hostRoom:joinRoom)(room[0],'',room[3])}
 else cover()
 </script><!--Copyright 2018 The Chakra Petch Project Authors (https://github.com/cadsondemak/Chakra-Petch)
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
